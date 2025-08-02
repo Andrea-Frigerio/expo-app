@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Heart, Shield, Zap, Waves } from "lucide-react";
 import Navbar from "@/components/Navbar";
-import mindtideLogo from "@/assets/mindtide-logo-purple.png";
+import mindtideLogo from "@/assets/mindtide-logo-violet.png";
 
 const Landing = () => {
   return (
@@ -14,7 +14,7 @@ const Landing = () => {
         <div className="text-center space-y-8">
           {/* Hero Logo */}
           <div className="flex justify-center mb-8">
-            <div className="w-24 h-24 relative animate-float">
+            <div className="w-48 h-24 relative animate-float">
               <img 
                 src={mindtideLogo} 
                 alt="MindTide Logo" 
@@ -138,11 +138,11 @@ const Landing = () => {
       {/* Footer */}
       <footer className="container mx-auto px-6 py-12 text-center">
         <div className="flex items-center justify-center space-x-2 mb-4">
-          <div className="w-8 h-8">
+          <div className="w-12 h-6">
             <img 
               src={mindtideLogo} 
               alt="MindTide" 
-              className="w-full h-full object-cover rounded-lg opacity-70"
+              className="w-full h-full object-cover rounded-md opacity-70"
             />
           </div>
           <span className="text-muted-foreground">© 2024 MindTide. All rights reserved.</span>

@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ArrowLeft, Waves, Eye, EyeOff } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import mindtideLogo from "@/assets/mindtide-logo-purple.png";
+import mindtideLogo from "@/assets/mindtide-logo-violet.png";
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -66,7 +66,7 @@ const Auth = () => {
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="w-16 h-16 mx-auto mb-4 animate-float">
+          <div className="w-32 h-16 mx-auto mb-4 animate-float">
             <img 
               src={mindtideLogo} 
               alt="MindTide Logo" 

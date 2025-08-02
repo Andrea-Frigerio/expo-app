@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Menu, X, Waves } from "lucide-react";
-import mindtideLogo from "@/assets/mindtide-logo-purple.png";
+import mindtideLogo from "@/assets/mindtide-logo-violet.png";
 
 interface NavbarProps {
   isLoggedIn?: boolean;
@@ -20,7 +20,7 @@ const Navbar = ({ isLoggedIn = false, onLogout }: NavbarProps) => {
         <div className="flex items-center justify-between">
           {/* Logo */}
           <Link to="/" className="flex items-center space-x-3 group">
-            <div className="w-10 h-10 relative overflow-hidden rounded-xl group-hover:animate-wave">
+            <div className="w-16 h-8 relative overflow-hidden rounded-xl group-hover:animate-wave">
               <img 
                 src={mindtideLogo} 
                 alt="MindTide" 

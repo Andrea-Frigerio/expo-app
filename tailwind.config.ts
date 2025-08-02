@@ -52,15 +52,38 @@ export default {
 					DEFAULT: 'hsl(var(--card))',
 					foreground: 'hsl(var(--card-foreground))'
 				},
-				sidebar: {
-					DEFAULT: 'hsl(var(--sidebar-background))',
-					foreground: 'hsl(var(--sidebar-foreground))',
-					primary: 'hsl(var(--sidebar-primary))',
-					'primary-foreground': 'hsl(var(--sidebar-primary-foreground))',
-					accent: 'hsl(var(--sidebar-accent))',
-					'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
-					border: 'hsl(var(--sidebar-border))',
-					ring: 'hsl(var(--sidebar-ring))'
+				// MindTide custom colors
+				'ocean-deep': 'hsl(var(--ocean-deep))',
+				'ocean-mid': 'hsl(var(--ocean-mid))',
+				'purple-tide': 'hsl(var(--purple-tide))',
+				'turquoise-wave': 'hsl(var(--turquoise-wave))',
+				'sea-green': 'hsl(var(--sea-green))',
+				'foam-white': 'hsl(var(--foam-white))'
+			},
+			backgroundImage: {
+				'gradient-ocean': 'var(--gradient-ocean)',
+				'gradient-tide': 'var(--gradient-tide)',
+				'gradient-wave': 'var(--gradient-wave)'
+			},
+			boxShadow: {
+				'ocean': 'var(--shadow-ocean)',
+				'glow': 'var(--shadow-glow)'
+			},
+			animation: {
+				'float': 'float 6s ease-in-out infinite',
+				'wave': 'wave 4s ease-in-out infinite',
+				'accordion-down': 'accordion-down 0.2s ease-out',
+				'accordion-up': 'accordion-up 0.2s ease-out'
+			},
+			keyframes: {
+				float: {
+					'0%, 100%': { transform: 'translateY(0px)' },
+					'50%': { transform: 'translateY(-10px)' }
+				},
+				wave: {
+					'0%, 100%': { transform: 'rotate(0deg)' },
+					'25%': { transform: 'rotate(3deg)' },
+					'75%': { transform: 'rotate(-3deg)' }
 				}
 			},
 			borderRadius: {

@@ -61,6 +61,8 @@
     /* Shadows with ocean colors */
     --shadow-ocean: 0 10px 30px -10px hsl(220 45% 6% / 0.5);
     --shadow-glow: 0 0 40px hsl(180 85% 55% / 0.2);
+    --shadow-purple-glow: 0 0 30px hsl(260 50% 35% / 0.4);
+    --shadow-purple-glow-hover: 0 0 40px hsl(260 50% 35% / 0.6);
 
     /* Smooth transitions */
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);

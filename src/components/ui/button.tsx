@@ -9,16 +9,16 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-glow hover:scale-105",
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline: "border border-border bg-card/30 backdrop-blur-sm text-foreground hover:bg-card/50 hover:scale-105",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80 hover:scale-105",
-        ghost: "hover:bg-accent/20 hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
-        ocean: "bg-gradient-ocean text-foam-white hover:scale-105 shadow-ocean",
-        tide: "bg-gradient-tide text-primary-foreground hover:scale-105 shadow-glow",
-        wave: "bg-gradient-wave text-primary-foreground hover:scale-105 shadow-glow",
-        glass: "glass-card text-foreground hover:bg-card/70 hover:scale-105",
+        default: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-purple-glow hover:shadow-purple-glow-hover hover:scale-105",
+        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90 hover:shadow-[0_0_30px_hsl(0_75%_60%/0.4)]",
+        outline: "border border-border bg-card/30 backdrop-blur-sm text-foreground hover:bg-card/50 hover:scale-105 hover:shadow-purple-glow",
+        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80 hover:scale-105 hover:shadow-purple-glow",
+        ghost: "hover:bg-accent/20 hover:text-accent-foreground hover:shadow-purple-glow",
+        link: "text-primary underline-offset-4 hover:underline hover:text-purple-tide",
+        ocean: "bg-gradient-ocean text-foam-white hover:scale-105 shadow-ocean hover:shadow-purple-glow-hover",
+        tide: "bg-gradient-tide text-primary-foreground hover:scale-105 shadow-glow hover:shadow-purple-glow-hover",
+        wave: "bg-gradient-wave text-primary-foreground hover:scale-105 shadow-glow hover:shadow-purple-glow-hover",
+        glass: "glass-card text-foreground hover:bg-card/70 hover:scale-105 hover:shadow-purple-glow",
       },
       size: {
         default: "h-12 px-6 py-3",

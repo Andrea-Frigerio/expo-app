@@ -67,7 +67,9 @@ export default {
 			},
 			boxShadow: {
 				'ocean': 'var(--shadow-ocean)',
-				'glow': 'var(--shadow-glow)'
+				'glow': 'var(--shadow-glow)',
+				'purple-glow': 'var(--shadow-purple-glow)',
+				'purple-glow-hover': 'var(--shadow-purple-glow-hover)'
 			},
 			animation: {
 				'float': 'float 6s ease-in-out infinite',

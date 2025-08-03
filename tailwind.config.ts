@@ -58,7 +58,13 @@ export default {
 				'purple-tide': 'hsl(var(--purple-tide))',
 				'turquoise-wave': 'hsl(var(--turquoise-wave))',
 				'sea-green': 'hsl(var(--sea-green))',
-				'foam-white': 'hsl(var(--foam-white))'
+				'foam-white': 'hsl(var(--foam-white))',
+				// New MindTide Ocean Theme Colors
+				'mindNavy': '#0B132B',
+				'mindTurquoise': '#00CED1',
+				'mindGreen': '#2E8B57',
+				'mindViolet': '#8A2BE2',
+				'mindFuchsia': '#FF00FF'
 			},
 			backgroundImage: {
 				'gradient-ocean': 'var(--gradient-ocean)',
@@ -75,7 +81,11 @@ export default {
 				'float': 'float 6s ease-in-out infinite',
 				'wave': 'wave 4s ease-in-out infinite',
 				'accordion-down': 'accordion-down 0.2s ease-out',
-				'accordion-up': 'accordion-up 0.2s ease-out'
+				'accordion-up': 'accordion-up 0.2s ease-out',
+				'pulse-slow': 'pulse 3s ease-in-out infinite',
+				'bounce-slow': 'bounce 2s ease-in-out infinite',
+				'spin-slow': 'spin 3s linear infinite',
+				'ping-slow': 'ping 2s ease-in-out infinite'
 			},
 			keyframes: {
 				float: {

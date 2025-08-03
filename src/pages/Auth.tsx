@@ -7,11 +7,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ArrowLeft, Waves, Eye, EyeOff } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import mindtideLogo from "@/assets/mindtide-logo-violet.png";
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -30,6 +30,8 @@ const Auth = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
+    if (isSubmitting) return; // Prevent double submission
+    
     if (!isLogin && formData.password !== formData.confirmPassword) {
       toast({
         title: "Passwords don't match",
@@ -39,6 +41,8 @@ const Auth = () => {
       return;
     }
 
+    setIsSubmitting(true);
+
     // Simulate successful auth
     toast({
       title: isLogin ? "Welcome back!" : "Account created!",
@@ -47,45 +51,40 @@ const Auth = () => {
         : "Welcome to your MindTide journey.",
     });
     
-    // Navigate to dashboard
+    // Navigate to dashboard with smoother transition
     setTimeout(() => {
       navigate("/dashboard");
-    }, 1000);
+    }, 1500);
   };
 
   return (
-    <div className="min-h-screen bg-gradient-ocean flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4 relative">
+      <div className="parallax-content">
       {/* Back to Home Button */}
       <Link 
         to="/" 
-        className="absolute top-6 left-6 glass-card p-3 rounded-xl hover:scale-105 transition-smooth group"
+        className="absolute -top-2 -left-40 bg-purple-600/20 backdrop-blur-sm border border-purple-500/30 p-3 rounded-xl hover:scale-105 transition-smooth group hover:bg-purple-600/30"
       >
-        <ArrowLeft className="w-5 h-5 text-foreground group-hover:text-primary" />
+        <ArrowLeft className="w-5 h-5 text-cyan-400 group-hover:text-cyan-300" />
       </Link>
 
       <div className="w-full max-w-md">
-        {/* Logo */}
+        {/* Header */}
         <div className="text-center mb-8">
-          <div className="w-32 h-16 mx-auto mb-4 animate-float">
-            <img 
-              src={mindtideLogo} 
-              alt="MindTide Logo" 
-              className="w-full h-full object-cover rounded-xl shadow-purple-glow"
-            />
-          </div>
-          <h1 className="text-2xl font-bold text-foreground mb-2">
+          <h1 className="text-3xl font-bold text-foreground mb-2">
             Welcome to{" "}
-            <span className="bg-gradient-tide bg-clip-text text-transparent">
-              MindTide
+            <span className="text-3xl font-bold text-white">
+              <span className="text-cyan-400">Mind</span>
+              <span className="text-purple-400">Tide</span>
             </span>
           </h1>
-          <p className="text-muted-foreground">
+          <p className="text-white">
             Your journey to digital wellness begins here
           </p>
         </div>
 
         {/* Auth Form */}
-        <Card className="glass-card border-border/30">
+        <Card className="bg-green-900/40 backdrop-blur-sm border border-green-700/50 shadow-xl shadow-purple-500/30 ring-2 ring-purple-500/50">
           <CardHeader className="text-center pb-4">
             <Tabs value={isLogin ? "login" : "signup"} className="w-full">
               <TabsList className="grid w-full grid-cols-2 bg-muted/20">
@@ -99,7 +98,7 @@ const Auth = () => {
                 <TabsTrigger 
                   value="signup" 
                   onClick={() => setIsLogin(false)}
-                  className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+                  className="data-[state=active]:bg-purple-600 data-[state=active]:text-white data-[state=active]:border-purple-500 hover:bg-purple-600/50 hover:text-white transition-colors"
                 >
                   Sign Up
                 </TabsTrigger>
@@ -172,16 +171,30 @@ const Auth = () => {
               )}
 
               {/* Submit Button */}
-              <Button type="submit" variant="tide" className="w-full group">
-                {isLogin ? "Sign In" : "Create Account"}
-                <Waves className="ml-2 group-hover:animate-wave" />
+              <Button 
+                type="submit" 
+                variant="tide" 
+                className="w-full group"
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? (
+                  <div className="flex items-center space-x-2">
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span>Processing...</span>
+                  </div>
+                ) : (
+                  <>
+                    {isLogin ? "Sign In" : "Create Account"}
+                    <Waves className="group-hover:animate-wave" />
+                  </>
+                )}
               </Button>
             </form>
 
             {/* Forgot Password Link (Login Only) */}
             {isLogin && (
               <div className="text-center">
-                <Button variant="link" className="text-muted-foreground hover:text-primary p-0">
+                <Button variant="link" className="text-mindTurquoise hover:text-mindFuchsia transition-colors duration-300 p-0">
                   Forgot your password?
                 </Button>
               </div>
@@ -191,17 +204,18 @@ const Auth = () => {
             {!isLogin && (
               <p className="text-xs text-muted-foreground text-center">
                 By creating an account, you agree to our{" "}
-                <Button variant="link" className="p-0 h-auto text-xs text-primary">
+                <Button variant="link" className="p-0 h-auto text-xs text-mindTurquoise hover:text-mindFuchsia transition-colors duration-300">
                   Terms of Service
                 </Button>{" "}
                 and{" "}
-                <Button variant="link" className="p-0 h-auto text-xs text-primary">
+                <Button variant="link" className="p-0 h-auto text-xs text-mindTurquoise hover:text-mindFuchsia transition-colors duration-300">
                   Privacy Policy
                 </Button>
               </p>
             )}
           </CardContent>
         </Card>
+      </div>
       </div>
     </div>
   );

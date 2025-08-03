@@ -52,17 +52,28 @@
     --turquoise-wave: 180 85% 55%;
     --sea-green: 165 75% 45%;
     --foam-white: 180 20% 95%;
+    
+    /* New MindTide Ocean Theme Colors */
+    --mind-navy: 220 45% 6%; /* #0B132B */
+    --mind-turquoise: 180 85% 55%; /* #00CED1 */
+    --mind-green: 165 75% 45%; /* #2E8B57 */
+    --mind-violet: 260 50% 35%; /* #8A2BE2 */
+    --mind-fuchsia: 300 100% 50%; /* #FF00FF */
 
     /* Gradients */
     --gradient-ocean: linear-gradient(135deg, hsl(220 45% 6%), hsl(220 40% 12%));
     --gradient-tide: linear-gradient(135deg, hsl(260 50% 35%), hsl(180 85% 55%));
     --gradient-wave: linear-gradient(90deg, hsl(180 85% 55%), hsl(165 75% 45%));
+    --gradient-violet: linear-gradient(135deg, hsl(260 50% 35%), hsl(300 100% 50%));
+    --gradient-ocean-violet: linear-gradient(135deg, hsl(220 45% 6%), hsl(260 50% 35%));
 
     /* Shadows with ocean colors */
     --shadow-ocean: 0 10px 30px -10px hsl(220 45% 6% / 0.5);
     --shadow-glow: 0 0 40px hsl(180 85% 55% / 0.2);
     --shadow-purple-glow: 0 0 30px hsl(260 50% 35% / 0.4);
     --shadow-purple-glow-hover: 0 0 40px hsl(260 50% 35% / 0.6);
+    --shadow-fuchsia-glow: 0 0 30px hsl(300 100% 50% / 0.3);
+    --shadow-fuchsia-glow-hover: 0 0 40px hsl(300 100% 50% / 0.5);
 
     /* Smooth transitions */
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -89,6 +100,68 @@
     --background: 220 45% 6%;
     --foreground: 180 20% 95%;
   }
+
+  .light {
+    /* Light mode - soft sandy beige and aqua tones */
+    --background: 45 30% 98%;
+    --foreground: 220 40% 8%;
+
+    /* Light cards */
+    --card: 45 25% 96%;
+    --card-foreground: 220 40% 8%;
+
+    /* Light popover */
+    --popover: 45 25% 97%;
+    --popover-foreground: 220 40% 8%;
+
+    /* Aqua primary */
+    --primary: 180 85% 45%;
+    --primary-foreground: 45 30% 98%;
+
+    /* Soft secondary */
+    --secondary: 45 20% 92%;
+    --secondary-foreground: 220 40% 8%;
+
+    /* Muted tones */
+    --muted: 45 15% 90%;
+    --muted-foreground: 220 30% 40%;
+
+    /* Sea-green accent */
+    --accent: 165 75% 45%;
+    --accent-foreground: 45 30% 98%;
+
+    /* Coral warnings */
+    --destructive: 0 75% 60%;
+    --destructive-foreground: 45 30% 98%;
+
+    /* Light borders */
+    --border: 45 20% 85%;
+    --input: 45 20% 85%;
+    --ring: 180 85% 45%;
+
+    /* Light mode custom colors */
+    --ocean-deep: 45 25% 94%;
+    --ocean-mid: 45 20% 90%;
+    --purple-tide: 260 50% 35%;
+    --turquoise-wave: 180 85% 45%;
+    --sea-green: 165 75% 45%;
+    --foam-white: 220 40% 8%;
+
+    /* Light gradients */
+    --gradient-ocean: linear-gradient(135deg, hsl(45 30% 98%), hsl(45 25% 96%));
+    --gradient-tide: linear-gradient(135deg, hsl(260 50% 35%), hsl(180 85% 45%));
+    --gradient-wave: linear-gradient(90deg, hsl(180 85% 45%), hsl(165 75% 45%));
+    --gradient-violet: linear-gradient(135deg, hsl(260 50% 35%), hsl(300 100% 50%));
+    --gradient-ocean-violet: linear-gradient(135deg, hsl(45 30% 98%), hsl(260 50% 35%));
+
+    /* Light shadows */
+    --shadow-ocean: 0 10px 30px -10px hsl(220 40% 8% / 0.1);
+    --shadow-glow: 0 0 40px hsl(180 85% 45% / 0.2);
+    --shadow-purple-glow: 0 0 30px hsl(260 50% 35% / 0.3);
+    --shadow-purple-glow-hover: 0 0 40px hsl(260 50% 35% / 0.4);
+    --shadow-fuchsia-glow: 0 0 30px hsl(300 100% 50% / 0.2);
+    --shadow-fuchsia-glow-hover: 0 0 40px hsl(300 100% 50% / 0.3);
+  }
 }
 
 @layer base {
@@ -98,14 +171,207 @@
 
   body {
     @apply bg-background text-foreground;
-    background: var(--gradient-ocean);
     min-height: 100vh;
     font-feature-settings: "cv11", "ss01";
     font-variation-settings: "opsz" 32;
+    position: relative;
+    overflow-x: hidden;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Dark mode background - much darker */
+  .dark body {
+    background: linear-gradient(135deg, #0B132B 0%, #1A1B3D 50%, #0F0F23 100%);
+  }
+
+  /* Light mode background - bright and light */
+  .light body {
+    background: linear-gradient(135deg, #F5F5DC 0%, #E6E6FA 50%, #F0F8FF 100%);
   }
 
   html {
     scroll-behavior: smooth;
+  }
+
+  /* 3D Fluid Water Background Animation */
+  
+  /* 3D Perspective Container */
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+  
+  /* 3D Transform Utilities */
+  .translate-z-\[-200px\] {
+    transform: translateZ(-200px);
+  }
+  
+  .translate-z-\[-100px\] {
+    transform: translateZ(-100px);
+  }
+  
+  .translate-z-\[0px\] {
+    transform: translateZ(0px);
+  }
+  
+  .translate-z-\[-50px\] {
+    transform: translateZ(-50px);
+  }
+  
+  /* Enhanced 3D Particles */
+  .particle-3d-1, .particle-3d-2, .particle-3d-3, .particle-3d-4, 
+  .particle-3d-5, .particle-3d-6, .particle-3d-7, .particle-3d-8 {
+    position: absolute;
+    width: 1.5px;
+    height: 1.5px;
+    background: rgba(124, 58, 237, 0.15);
+    border-radius: 50%;
+    box-shadow: 0 0 3px rgba(124, 58, 237, 0.25);
+    pointer-events: none;
+    transform-style: preserve-3d;
+  }
+
+  .particle-3d-1 {
+    top: 15%;
+    left: 8%;
+    animation: float-3d-particle-1 20s ease-in-out infinite;
+  }
+
+  .particle-3d-2 {
+    top: 65%;
+    left: 85%;
+    animation: float-3d-particle-2 25s ease-in-out infinite;
+  }
+
+  .particle-3d-3 {
+    top: 35%;
+    left: 65%;
+    animation: float-3d-particle-3 22s ease-in-out infinite;
+  }
+
+  .particle-3d-4 {
+    top: 75%;
+    left: 25%;
+    animation: float-3d-particle-4 28s ease-in-out infinite;
+  }
+
+  .particle-3d-5 {
+    top: 25%;
+    left: 92%;
+    animation: float-3d-particle-5 24s ease-in-out infinite;
+  }
+
+  .particle-3d-6 {
+    top: 80%;
+    left: 12%;
+    animation: float-3d-particle-6 30s ease-in-out infinite;
+  }
+
+  .particle-3d-7 {
+    top: 45%;
+    left: 78%;
+    animation: float-3d-particle-7 26s ease-in-out infinite;
+  }
+
+  .particle-3d-8 {
+    top: 90%;
+    left: 45%;
+    animation: float-3d-particle-8 32s ease-in-out infinite;
+  }
+
+  @keyframes float-3d-particle-1 {
+    0%, 100% { transform: translateY(0) translateX(0) translateZ(0); opacity: 0.2; }
+    25% { transform: translateY(-15px) translateX(8px) translateZ(10px); opacity: 0.5; }
+    50% { transform: translateY(-8px) translateX(-4px) translateZ(-5px); opacity: 0.3; }
+    75% { transform: translateY(-22px) translateX(12px) translateZ(15px); opacity: 0.6; }
+  }
+
+  @keyframes float-3d-particle-2 {
+    0%, 100% { transform: translateY(0) translateX(0) translateZ(0); opacity: 0.3; }
+    25% { transform: translateY(-12px) translateX(-6px) translateZ(-8px); opacity: 0.6; }
+    50% { transform: translateY(-20px) translateX(10px) translateZ(12px); opacity: 0.4; }
+    75% { transform: translateY(-4px) translateX(-10px) translateZ(-12px); opacity: 0.7; }
+  }
+
+  @keyframes float-3d-particle-3 {
+    0%, 100% { transform: translateY(0) translateX(0) translateZ(0); opacity: 0.2; }
+    25% { transform: translateY(-14px) translateX(5px) translateZ(8px); opacity: 0.5; }
+    50% { transform: translateY(-6px) translateX(-2px) translateZ(-3px); opacity: 0.3; }
+    75% { transform: translateY(-24px) translateX(11px) translateZ(18px); opacity: 0.6; }
+  }
+
+  @keyframes float-3d-particle-4 {
+    0%, 100% { transform: translateY(0) translateX(0) translateZ(0); opacity: 0.3; }
+    25% { transform: translateY(-10px) translateX(-5px) translateZ(-6px); opacity: 0.6; }
+    50% { transform: translateY(-18px) translateX(8px) translateZ(10px); opacity: 0.4; }
+    75% { transform: translateY(-2px) translateX(-8px) translateZ(-10px); opacity: 0.7; }
+  }
+
+  @keyframes float-3d-particle-5 {
+    0%, 100% { transform: translateY(0) translateX(0) translateZ(0); opacity: 0.2; }
+    25% { transform: translateY(-13px) translateX(3px) translateZ(6px); opacity: 0.5; }
+    50% { transform: translateY(-5px) translateX(-1px) translateZ(-2px); opacity: 0.3; }
+    75% { transform: translateY(-21px) translateX(9px) translateZ(14px); opacity: 0.6; }
+  }
+
+  @keyframes float-3d-particle-6 {
+    0%, 100% { transform: translateY(0) translateX(0) translateZ(0); opacity: 0.2; }
+    25% { transform: translateY(-9px) translateX(6px) translateZ(4px); opacity: 0.4; }
+    50% { transform: translateY(-6px) translateX(-4px) translateZ(-3px); opacity: 0.3; }
+    75% { transform: translateY(-16px) translateX(8px) translateZ(12px); opacity: 0.5; }
+  }
+
+  @keyframes float-3d-particle-7 {
+    0%, 100% { transform: translateY(0) translateX(0) translateZ(0); opacity: 0.2; }
+    25% { transform: translateY(-11px) translateX(4px) translateZ(7px); opacity: 0.4; }
+    50% { transform: translateY(-3px) translateX(-3px) translateZ(-2px); opacity: 0.3; }
+    75% { transform: translateY(-19px) translateX(10px) translateZ(16px); opacity: 0.5; }
+  }
+
+  @keyframes float-3d-particle-8 {
+    0%, 100% { transform: translateY(0) translateX(0) translateZ(0); opacity: 0.2; }
+    25% { transform: translateY(-8px) translateX(5px) translateZ(5px); opacity: 0.4; }
+    50% { transform: translateY(-4px) translateX(-2px) translateZ(-1px); opacity: 0.3; }
+    75% { transform: translateY(-14px) translateX(7px) translateZ(11px); opacity: 0.5; }
+  }
+
+
+
+  /* Enhanced content readability */
+  .content-overlay {
+    position: relative;
+    z-index: 1;
+    background: linear-gradient(
+      135deg,
+      hsl(220 45% 6% / 0.8),
+      hsl(220 40% 12% / 0.6)
+    );
+    backdrop-filter: blur(10px);
+    border-radius: 1rem;
+    border: 1px solid hsl(220 25% 25% / 0.3);
+  }
+
+  /* Subtle parallax effect for content */
+  .parallax-content {
+    position: relative;
+    z-index: 2;
+    transform: translateZ(0);
+  }
+
+  /* Gradient overlay for better wave blending */
+  .ocean-waves::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      135deg,
+      hsl(220 45% 6% / 0.3),
+      hsl(220 40% 12% / 0.2)
+    );
+    pointer-events: none;
   }
 }
 
@@ -127,7 +393,130 @@
     background: var(--gradient-wave);
   }
 
+  .violet-gradient {
+    background: var(--gradient-violet);
+  }
+
+  .ocean-violet-gradient {
+    background: var(--gradient-ocean-violet);
+  }
+
   .transition-smooth {
     transition: var(--transition-smooth);
+  }
+
+  /* Glow animations */
+  .animate-glow-purple {
+    animation: glow-purple 3s ease-in-out infinite;
+  }
+
+  .animate-glow-turquoise {
+    animation: glow-turquoise 3s ease-in-out infinite;
+  }
+
+  @keyframes glow-purple {
+    0%, 100% {
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+    }
+    50% {
+      box-shadow: 0 0 30px rgba(139, 92, 246, 0.6);
+    }
+  }
+
+  @keyframes glow-turquoise {
+    0%, 100% {
+      box-shadow: 0 0 20px rgba(0, 206, 209, 0.3);
+    }
+    50% {
+      box-shadow: 0 0 30px rgba(0, 206, 209, 0.6);
+    }
+  }
+
+  /* MindTide specific components */
+  .mindtide-card {
+    @apply bg-card/50 backdrop-blur-xl border border-border/30 rounded-2xl;
+    box-shadow: var(--shadow-ocean);
+    transition: var(--transition-smooth);
+  }
+
+  .mindtide-card:hover {
+    box-shadow: var(--shadow-fuchsia-glow);
+    border-color: hsl(300 100% 50% / 0.3);
+  }
+
+  .mindtide-button {
+    @apply bg-mindViolet text-white px-6 py-3 rounded-lg font-medium;
+    transition: var(--transition-smooth);
+    box-shadow: var(--shadow-purple-glow);
+  }
+
+  .mindtide-button:hover {
+    @apply bg-mindFuchsia;
+    box-shadow: var(--shadow-fuchsia-glow-hover);
+    transform: translateY(-2px);
+  }
+
+  .mindtide-navbar {
+    @apply bg-background/80 backdrop-blur-xl border-b border-border/30;
+    box-shadow: var(--shadow-ocean);
+  }
+
+  .mindtide-heading {
+    @apply text-mindViolet font-bold;
+  }
+
+  .mindtide-link {
+    @apply text-mindTurquoise hover:text-mindFuchsia transition-colors duration-300;
+    position: relative;
+  }
+
+  .mindtide-link::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: linear-gradient(90deg, hsl(300 100% 50%), hsl(260 50% 35%));
+    transition: width 0.3s ease;
+  }
+
+  .mindtide-link:hover::after {
+    width: 100%;
+  }
+
+  /* Enhanced shadcn/ui integration */
+  .glass-card {
+    @apply bg-card/50 backdrop-blur-xl border border-border/30 rounded-2xl;
+    box-shadow: var(--shadow-ocean);
+    transition: var(--transition-smooth);
+    background: linear-gradient(
+      135deg,
+      hsl(220 35% 12% / 0.8),
+      hsl(220 35% 15% / 0.6)
+    );
+    backdrop-filter: blur(20px);
+  }
+
+  .glass-card:hover {
+    box-shadow: var(--shadow-fuchsia-glow);
+    border-color: hsl(300 100% 50% / 0.3);
+    background: linear-gradient(
+      135deg,
+      hsl(220 35% 12% / 0.9),
+      hsl(220 35% 15% / 0.7)
+    );
+  }
+
+  /* Enhanced navbar for animated background */
+  .mindtide-navbar {
+    @apply bg-background/80 backdrop-blur-xl border-b border-border/30;
+    box-shadow: var(--shadow-ocean);
+    background: linear-gradient(
+      135deg,
+      hsl(220 45% 6% / 0.9),
+      hsl(220 40% 12% / 0.7)
+    );
+    backdrop-filter: blur(20px);
   }
 }

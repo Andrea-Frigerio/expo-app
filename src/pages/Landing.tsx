@@ -1,156 +1,284 @@
-import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { ArrowRight, Heart, Shield, Zap, Waves } from "lucide-react";
-import Navbar from "@/components/Navbar";
-import mindtideLogo from "@/assets/mindtide-logo-violet.png";
+import React from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import { ChevronDown, Waves, Compass, BookOpen, Gamepad2, Quote } from 'lucide-react';
+import MindTideLogo from '@/components/MindTideLogo';
 
 const Landing = () => {
+  const scrollToFeatures = () => {
+    document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-ocean">
-      <Navbar />
-      
-      {/* Hero Section */}
-      <section className="container mx-auto px-6 py-20">
-        <div className="text-center space-y-8">
-          {/* Hero Logo */}
-          <div className="flex justify-center mb-8">
-            <div className="w-48 h-24 relative animate-float">
-              <img 
-                src={mindtideLogo} 
-                alt="MindTide Logo" 
-                className="w-full h-full object-cover rounded-2xl shadow-purple-glow"
-              />
+    <div className="min-h-screen relative">
+      {/* Navigation Bar */}
+      <nav className="sticky top-0 z-50 bg-black/10 backdrop-blur-sm border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center space-x-2">
+              <Waves className="h-8 w-8 text-cyan-300" />
+              <span className="text-xl font-bold text-white">
+                <span className="text-cyan-400">Mind</span>
+                <span className="text-purple-400">Tide</span>
+              </span>
+            </div>
+            <div className="flex items-center space-x-6">
+              <a href="/" className="text-white/80 hover:text-white transition-colors">
+                Home
+              </a>
+              <a href="/dashboard" className="text-white/80 hover:text-white transition-colors">
+                Dashboard
+              </a>
+              <a href="/ui-enhancements" className="text-white/80 hover:text-white transition-colors">
+                UI Demo
+              </a>
             </div>
           </div>
+        </div>
+      </nav>
 
-          {/* Hero Title */}
-          <div className="space-y-6">
-            <h1 className="text-5xl md:text-7xl font-bold text-foreground">
-              Welcome to{" "}
-              <span className="bg-gradient-tide bg-clip-text text-transparent">
-                MindTide
-              </span>
-            </h1>
-            
-            <p className="text-xl md:text-2xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-              Navigate the waves of modern stress with our calming digital wellness platform. 
-              Designed to help you find peace in our connected world.
-            </p>
+      {/* Hero Section */}
+      <section className="relative min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-4xl mx-auto">
+          <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 tracking-tight">
+            <span className="text-cyan-400 font-bold drop-shadow-lg">Mind</span>
+            <span className="text-purple-400 font-bold drop-shadow-lg">Tide</span>
+          </h1>
+          <p className="text-xl md:text-2xl text-white/90 mb-8 leading-relaxed">
+            Ride the waves of your mind. Find your calm.
+          </p>
+          
+          {/* MindTide Logo - Centered with subtle float animation (50% larger) */}
+          <div className="flex justify-center mb-8" style={{ marginBottom: '-0.3cm' }}>
+            <div className="w-48 h-48 md:w-60 md:h-60 relative animate-float">
+              <MindTideLogo className="w-full h-full object-contain drop-shadow-2xl" />
+            </div>
           </div>
-
-          {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-8">
-            <Link to="/auth">
-              <Button variant="tide" size="lg" className="group">
-                Get Started
-                <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
-              </Button>
-            </Link>
-            <Button variant="glass" size="lg">
-              Learn More
-            </Button>
-          </div>
+          
+          <Button 
+            onClick={scrollToFeatures}
+            size="lg" 
+            className="bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white px-8 py-3 text-lg animate-glow-purple"
+          >
+            Get Started
+            <ChevronDown className="ml-2 h-5 w-5" />
+          </Button>
         </div>
       </section>
 
       {/* Features Section */}
-      <section className="container mx-auto px-6 py-20">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-            Ride the Wave of{" "}
-            <span className="bg-gradient-wave bg-clip-text text-transparent">
-              Digital Wellness
-            </span>
-          </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Discover tools designed to help you manage stress, find balance, 
-            and create healthy relationships with technology.
-          </p>
-        </div>
-
-        <div className="grid md:grid-cols-3 gap-8">
-          {/* Feature 1 */}
-          <div className="glass-card p-8 text-center group hover:scale-105 transition-smooth">
-            <div className="w-16 h-16 mx-auto mb-6 bg-gradient-tide rounded-2xl flex items-center justify-center group-hover:animate-float">
-              <Heart className="w-8 h-8 text-primary-foreground" />
-            </div>
-            <h3 className="text-xl font-semibold text-foreground mb-4">
-              Mindful Monitoring
-            </h3>
-            <p className="text-muted-foreground">
-              Track your digital habits and emotional patterns with gentle, 
-              non-judgmental insights that promote self-awareness.
+      <section id="features" className="py-20 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+              Your Journey to Calm
+            </h2>
+            <p className="text-lg text-white/80 max-w-2xl mx-auto">
+              Discover tools and features designed to help you navigate the tides of your mind
             </p>
           </div>
 
-          {/* Feature 2 */}
-          <div className="glass-card p-8 text-center group hover:scale-105 transition-smooth">
-            <div className="w-16 h-16 mx-auto mb-6 bg-gradient-wave rounded-2xl flex items-center justify-center group-hover:animate-float">
-              <Waves className="w-8 h-8 text-primary-foreground" />
-            </div>
-            <h3 className="text-xl font-semibold text-foreground mb-4">
-              Calming Breaks
-            </h3>
-            <p className="text-muted-foreground">
-              Receive gentle reminders for breathing exercises, micro-meditations, 
-              and screen breaks tailored to your schedule.
-            </p>
-          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {/* Daily Aphorism Card */}
+            <Card className="bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 animate-glow-purple hover:scale-105 hover:shadow-[0_0_20px_rgba(139,92,246,0.5)] transform">
+              <CardHeader>
+                <div className="flex items-center space-x-2">
+                  <Quote className="h-5 w-5 text-cyan-300" />
+                  <CardTitle className="text-white">Daily Aphorism</CardTitle>
+                </div>
+                <CardDescription className="text-white/70">
+                  Wisdom for your daily journey
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className="text-white/80 italic">
+                  "The ocean is a mighty harmonist." — William Wordsworth
+                </p>
+                <Badge className="mt-3 bg-purple-600/20 text-purple-300 border-purple-500/30">
+                  Today's Reflection
+                </Badge>
+              </CardContent>
+            </Card>
 
-          {/* Feature 3 */}
-          <div className="glass-card p-8 text-center group hover:scale-105 transition-smooth">
-            <div className="w-16 h-16 mx-auto mb-6 bg-gradient-ocean rounded-2xl flex items-center justify-center group-hover:animate-float">
-              <Shield className="w-8 h-8 text-foam-white" />
-            </div>
-            <h3 className="text-xl font-semibold text-foreground mb-4">
-              Digital Boundaries
-            </h3>
-            <p className="text-muted-foreground">
-              Create healthy boundaries with technology through personalized 
-              recommendations and supportive habit formation.
-            </p>
-          </div>
-        </div>
-      </section>
+            {/* Tide Tracker Card */}
+            <Card className="bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 animate-glow-purple hover:scale-105 hover:shadow-[0_0_20px_rgba(139,92,246,0.5)] transform">
+              <CardHeader>
+                <div className="flex items-center space-x-2">
+                  <Waves className="h-5 w-5 text-cyan-300" />
+                  <CardTitle className="text-white">Tide Tracker</CardTitle>
+                </div>
+                <CardDescription className="text-white/70">
+                  Track your mindfulness streak
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center">
+                  <div className="text-3xl font-bold text-white mb-2">7</div>
+                  <p className="text-white/80">Days of calm</p>
+                  <Badge className="mt-3 bg-cyan-600/20 text-cyan-300 border-cyan-500/30">
+                    Current Streak
+                  </Badge>
+                </div>
+              </CardContent>
+            </Card>
 
-      {/* CTA Section */}
-      <section className="container mx-auto px-6 py-20">
-        <div className="glass-card p-12 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-6">
-            Ready to Find Your{" "}
-            <span className="bg-gradient-tide bg-clip-text text-transparent">
-              Digital Balance?
-            </span>
-          </h2>
-          <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Join thousands of users who have discovered a calmer, more mindful 
-            relationship with technology through MindTide.
-          </p>
-          <Link to="/auth">
-            <Button variant="tide" size="lg" className="group">
-              Start Your Journey
-              <Waves className="ml-2 group-hover:animate-wave" />
-            </Button>
-          </Link>
+            {/* Calm Compass Card */}
+            <Card className="bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 animate-glow-purple hover:scale-105 hover:shadow-[0_0_20px_rgba(139,92,246,0.5)] transform">
+              <CardHeader>
+                <div className="flex items-center space-x-2">
+                  <Compass className="h-5 w-5 text-cyan-300" />
+                  <CardTitle className="text-white">Calm Compass</CardTitle>
+                </div>
+                <CardDescription className="text-white/70">
+                  Navigate your emotional landscape
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center">
+                  <div className="text-3xl font-bold text-white mb-2">🌊</div>
+                  <p className="text-white/80">Feeling: Serene</p>
+                  <Badge className="mt-3 bg-fuchsia-600/20 text-fuchsia-300 border-fuchsia-500/30">
+                    Mood Tracker
+                  </Badge>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Micro Journal Card */}
+            <Card className="bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 animate-glow-purple hover:scale-105 hover:shadow-[0_0_20px_rgba(139,92,246,0.5)] transform">
+              <CardHeader>
+                <div className="flex items-center space-x-2">
+                  <BookOpen className="h-5 w-5 text-cyan-300" />
+                  <CardTitle className="text-white">Micro Journal</CardTitle>
+                </div>
+                <CardDescription className="text-white/70">
+                  Capture moments of clarity
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className="text-white/80">
+                  "Today I found peace in the rhythm of the waves..."
+                </p>
+                <Badge className="mt-3 bg-violet-600/20 text-violet-300 border-violet-500/30">
+                  Quick Entry
+                </Badge>
+              </CardContent>
+            </Card>
+
+            {/* Mini Game Card */}
+            <Card className="bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 animate-glow-purple hover:scale-105 hover:shadow-[0_0_20px_rgba(139,92,246,0.5)] transform">
+              <CardHeader>
+                <div className="flex items-center space-x-2">
+                  <Gamepad2 className="h-5 w-5 text-cyan-300" />
+                  <CardTitle className="text-white">Ocean Games</CardTitle>
+                </div>
+                <CardDescription className="text-white/70">
+                  Relaxing mini-games for mindfulness
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="text-center">
+                  <div className="text-3xl font-bold text-white mb-2">🎮</div>
+                  <p className="text-white/80">Bubble Pop</p>
+                  <Badge className="mt-3 bg-teal-600/20 text-teal-300 border-teal-500/30">
+                    Available
+                  </Badge>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Coming Soon Card */}
+            <Card className="bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 animate-glow-purple hover:scale-105 hover:shadow-[0_0_20px_rgba(139,92,246,0.5)] transform">
+              <CardHeader>
+                <CardTitle className="text-white">More Features</CardTitle>
+                <CardDescription className="text-white/70">
+                  New tools coming soon
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className="text-white/80">
+                  We're constantly adding new ways to help you find your calm.
+                </p>
+                <Badge className="mt-3 bg-white/20 text-white/80 border-white/30">
+                  Coming Soon
+                </Badge>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="container mx-auto px-6 py-12 text-center">
-        <div className="flex items-center justify-center space-x-2 mb-4">
-          <div className="w-12 h-6">
-            <img 
-              src={mindtideLogo} 
-              alt="MindTide" 
-              className="w-full h-full object-cover rounded-md opacity-70"
-            />
+      <footer className="bg-black/20 backdrop-blur-sm border-t border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div>
+              <div className="flex items-center space-x-2 mb-4">
+                <Waves className="h-6 w-6 text-cyan-300" />
+                <span className="text-xl font-bold text-white">
+                  <span className="text-cyan-400">Mind</span>
+                  <span className="text-purple-400">Tide</span>
+                </span>
+              </div>
+              <p className="text-white/70">
+                Your companion for mental wellness and mindfulness.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-white font-semibold mb-4">Features</h3>
+              <ul className="space-y-2 text-white/70">
+                <li>Daily Aphorisms</li>
+                <li>Tide Tracker</li>
+                <li>Calm Compass</li>
+                <li>Micro Journal</li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-white font-semibold mb-4">Connect</h3>
+              <ul className="space-y-2 text-white/70">
+                <li>About Us</li>
+                <li>Support</li>
+                <li>Privacy Policy</li>
+                <li>Terms of Service</li>
+              </ul>
+            </div>
           </div>
-          <span className="text-muted-foreground">© 2024 MindTide. All rights reserved.</span>
+          <Separator className="my-8 bg-white/10" />
+          <div className="text-center text-white/60">
+            <p>&copy; 2024 MindTide. All rights reserved.</p>
+          </div>
         </div>
-        <p className="text-sm text-muted-foreground/70">
-          Your journey to digital wellness starts here.
-        </p>
       </footer>
+      
+      <style>{`
+        @keyframes float {
+          0%, 100% { 
+            transform: translateY(0px) scale(1);
+          }
+          50% { 
+            transform: translateY(-10px) scale(1.02);
+          }
+        }
+        
+        @keyframes glowPurple {
+          0%, 100% { 
+            box-shadow: 0 0 14px rgba(147, 51, 234, 1), 0 0 28px rgba(147, 51, 234, 0.8);
+          }
+          50% { 
+            box-shadow: 0 0 22px rgba(147, 51, 234, 1), 0 0 42px rgba(147, 51, 234, 1);
+          }
+        }
+        
+        .animate-float {
+          animation: float 3s ease-in-out infinite;
+        }
+        
+        .animate-glow-purple {
+          animation: glowPurple 2.25s ease-in-out infinite;
+        }
+      `}</style>
     </div>
   );
 };

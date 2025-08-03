@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { ChevronDown, Waves, Compass, BookOpen, Gamepad2, Quote } from 'lucide-react';
 import MindTideLogo from '@/components/MindTideLogo';
+import SoundManager from '@/components/SoundManager';
 
 const Index = () => {
   const scrollToFeatures = () => {
@@ -34,6 +35,15 @@ const Index = () => {
               <a href="/ui-enhancements" className="text-white/80 hover:text-white transition-colors">
                 UI Demo
               </a>
+              <SoundManager className="ml-2" />
+              <Button 
+                variant="tide" 
+                size="sm"
+                onClick={() => window.location.href = '/auth'}
+                className="ml-2"
+              >
+                Login
+              </Button>
             </div>
           </div>
         </div>

@@ -18,15 +18,9 @@
 
 **Files**: `src/components/ParticleEffects.tsx`
 
-### 3️⃣ Weather Integration
-- **Real-time Weather**: Temperature, wind speed, humidity from OpenWeather API
-- **Tide Simulation**: Simulated tide status (rising, falling, high, low)
-- **Ocean-themed Icons**: Weather and tide status with emoji icons
-- **Fallback Handling**: Graceful error handling when API is unavailable
 
-**Files**: `src/hooks/useWeather.ts`, `src/components/WeatherWidget.tsx`
 
-### 4️⃣ Tide Animations
+### 3️⃣ Tide Animations
 - **Dynamic Tide Levels**: Animated water levels based on tide status
 - **Day/Night Cycle**: Smooth transitions between day and night
 - **Real-time Updates**: Time-based animations that update every minute
@@ -36,24 +30,17 @@
 
 ## Setup Instructions
 
-### 1. Environment Variables
-Create a `.env` file in the root directory:
-```env
-VITE_OPENWEATHER_API_KEY=your_api_key_here
-```
 
-Get a free API key from: https://openweathermap.org/api
 
-### 2. Sound Files
+### 1. Sound Files
 Add these sound files to the `public/sounds/` directory:
 - `gentle-waves.mp3` - Ambient wave sounds
 - `distant-seagulls.mp3` - Seagull sounds
 - `water-ripple.mp3` - Ripple effect sound
 - `bubble-pop.mp3` - Bubble pop sound
 
-### 3. Integration
+### 2. Integration
 The features are automatically integrated into the Dashboard:
-- Weather widget shows current conditions
 - Tide animation displays in a card
 - Sound settings allow control of ambient audio
 - Particle effects work on all interactions
@@ -81,6 +68,4 @@ The features are automatically integrated into the Dashboard:
 
 - Real tide API integration
 - More ambient sound options
-- Advanced particle effects
-- Weather-based background changes
-- User location detection for weather 
+- Advanced particle effects 

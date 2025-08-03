@@ -1,0 +1,626 @@
+// Weather Service for MindTide App
+// Uses MET Norway API for reliable weather data (free, no API key required)
+
+export interface WeatherData {
+  location: {
+    name: string;
+    country: string;
+    lat: number;
+    lon: number;
+  };
+  current: {
+    temp: number;
+    feels_like: number;
+    humidity: number;
+    pressure: number;
+    wind_speed: number;
+    wind_direction: number;
+    description: string;
+    icon: string;
+    sunrise: string;
+    sunset: string;
+  };
+  forecast?: {
+    date: string;
+    temp_min: number;
+    temp_max: number;
+    description: string;
+    icon: string;
+  }[];
+}
+
+export interface WeatherError {
+  message: string;
+  code?: number;
+}
+
+class WeatherService {
+  private baseUrl = 'https://api.met.no/weatherapi/locationforecast/2.0';
+  private userAgent = 'MindTide/1.0 (https://github.com/yourusername/mindtide)';
+
+  constructor() {
+    // MET Norway API is free and doesn't require an API key
+    console.log('Using MET Norway API - no API key required');
+  }
+
+  private async makeRequest(endpoint: string): Promise<any> {
+    const url = `${this.baseUrl}${endpoint}`;
+    
+    try {
+      const response = await fetch(url, {
+        headers: {
+          'User-Agent': this.userAgent,
+          'Accept': 'application/json'
+        }
+      });
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      return await response.json();
+    } catch (error) {
+      console.error('Weather API request failed:', error);
+      throw error;
+    }
+  }
+
+  private getWeatherIcon(symbol: string): string {
+    // Map MET Norway symbols to weather icons
+    const iconMap: { [key: string]: string } = {
+      'clearsky_day': '01d',
+      'clearsky_night': '01n',
+      'clearsky_polartwilight': '01d',
+      'fair_day': '02d',
+      'fair_night': '02n',
+      'fair_polartwilight': '02d',
+      'partlycloudy_day': '03d',
+      'partlycloudy_night': '03n',
+      'partlycloudy_polartwilight': '03d',
+      'cloudy': '04d',
+      'rainshowers_day': '09d',
+      'rainshowers_night': '09n',
+      'rainshowers_polartwilight': '09d',
+      'rain': '10d',
+      'heavyrain': '10d',
+      'snow': '13d',
+      'sleet': '13d',
+      'fog': '50d',
+      'thunder': '11d'
+    };
+    
+    return iconMap[symbol] || '01d';
+  }
+
+  private getWeatherDescription(symbol: string): string {
+    const descriptionMap: { [key: string]: string } = {
+      'clearsky_day': 'clear sky',
+      'clearsky_night': 'clear sky',
+      'clearsky_polartwilight': 'clear sky',
+      'fair_day': 'few clouds',
+      'fair_night': 'few clouds',
+      'fair_polartwilight': 'few clouds',
+      'partlycloudy_day': 'scattered clouds',
+      'partlycloudy_night': 'scattered clouds',
+      'partlycloudy_polartwilight': 'scattered clouds',
+      'cloudy': 'overcast clouds',
+      'rainshowers_day': 'light rain',
+      'rainshowers_night': 'light rain',
+      'rainshowers_polartwilight': 'light rain',
+      'rain': 'moderate rain',
+      'heavyrain': 'heavy rain',
+      'snow': 'snow',
+      'sleet': 'sleet',
+      'fog': 'fog',
+      'thunder': 'thunderstorm'
+    };
+    
+    return descriptionMap[symbol] || 'clear sky';
+  }
+
+  async getCurrentWeather(lat: number, lon: number): Promise<WeatherData> {
+    try {
+      const data = await this.makeRequest(`/compact?lat=${lat}&lon=${lon}`);
+      
+      if (!data.properties || !data.properties.timeseries || data.properties.timeseries.length === 0) {
+        throw new Error('No weather data available');
+      }
+
+      const currentData = data.properties.timeseries[0];
+      const details = currentData.data.instant.details;
+      const symbol = currentData.data.next_1_hours?.summary?.symbol_code || 
+                    currentData.data.next_6_hours?.summary?.symbol_code || 
+                    'clearsky_day';
+
+      // Try to get city name from reverse geocoding
+      let cityName = 'Current Location';
+      let countryName = 'Unknown';
+      
+      try {
+        const geocodeResponse = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10&addressdetails=1`,
+          {
+            headers: {
+              'User-Agent': this.userAgent,
+              'Accept': 'application/json'
+            }
+          }
+        );
+        
+        if (geocodeResponse.ok) {
+          const geocodeData = await geocodeResponse.json();
+          if (geocodeData.address) {
+            cityName = geocodeData.address.city || 
+                      geocodeData.address.town || 
+                      geocodeData.address.village || 
+                      geocodeData.address.county || 
+                      'Current Location';
+            countryName = geocodeData.address.country || 'Unknown';
+          }
+        }
+      } catch (geocodeError) {
+        console.log('Could not get city name from coordinates, using default');
+      }
+
+      return {
+        location: {
+          name: cityName,
+          country: countryName,
+          lat: lat,
+          lon: lon,
+        },
+        current: {
+          temp: Math.round(details.air_temperature),
+          feels_like: Math.round(details.air_temperature), // MET Norway doesn't provide feels_like
+          humidity: Math.round(details.relative_humidity),
+          pressure: Math.round(details.air_pressure_at_sea_level),
+          wind_speed: Math.round(details.wind_speed),
+          wind_direction: Math.round(details.wind_from_direction),
+          description: this.getWeatherDescription(symbol),
+          icon: this.getWeatherIcon(symbol),
+          sunrise: '06:00', // MET Norway doesn't provide sunrise/sunset in this endpoint
+          sunset: '18:00',
+        }
+      };
+    } catch (error) {
+      throw new Error(`Failed to fetch weather data: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  async getWeatherForecast(lat: number, lon: number): Promise<WeatherData> {
+    try {
+      const data = await this.makeRequest(`/compact?lat=${lat}&lon=${lon}`);
+      
+      if (!data.properties || !data.properties.timeseries || data.properties.timeseries.length === 0) {
+        throw new Error('No forecast data available');
+      }
+
+      const currentData = data.properties.timeseries[0];
+      const currentDetails = currentData.data.instant.details;
+      const currentSymbol = currentData.data.next_1_hours?.summary?.symbol_code || 
+                           currentData.data.next_6_hours?.summary?.symbol_code || 
+                           'clearsky_day';
+
+      // Get daily forecast (next 5 days)
+      const dailyData = data.properties.timeseries.filter((item: any, index: number) => 
+        index % 24 === 0 && index < 120
+      ).slice(0, 5);
+
+      const forecast = dailyData.map((item: any) => {
+        const symbol = item.data.next_6_hours?.summary?.symbol_code || 
+                      item.data.next_12_hours?.summary?.symbol_code || 
+                      'clearsky_day';
+        const temp = item.data.instant.details.air_temperature;
+        
+        return {
+          date: new Date(item.time).toLocaleDateString(),
+          temp_min: Math.round(temp - 2), // Approximate min temp
+          temp_max: Math.round(temp + 2), // Approximate max temp
+          description: this.getWeatherDescription(symbol),
+          icon: this.getWeatherIcon(symbol),
+        };
+      });
+
+      // Try to get city name from reverse geocoding
+      let cityName = 'Current Location';
+      let countryName = 'Unknown';
+      
+      try {
+        const geocodeResponse = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10&addressdetails=1`,
+          {
+            headers: {
+              'User-Agent': this.userAgent,
+              'Accept': 'application/json'
+            }
+          }
+        );
+        
+        if (geocodeResponse.ok) {
+          const geocodeData = await geocodeResponse.json();
+          if (geocodeData.address) {
+            cityName = geocodeData.address.city || 
+                      geocodeData.address.town || 
+                      geocodeData.address.village || 
+                      geocodeData.address.county || 
+                      'Current Location';
+            countryName = geocodeData.address.country || 'Unknown';
+          }
+        }
+      } catch (geocodeError) {
+        console.log('Could not get city name from coordinates, using default');
+      }
+
+      return {
+        location: {
+          name: cityName,
+          country: countryName,
+          lat: lat,
+          lon: lon,
+        },
+        current: {
+          temp: Math.round(currentDetails.air_temperature),
+          feels_like: Math.round(currentDetails.air_temperature),
+          humidity: Math.round(currentDetails.relative_humidity),
+          pressure: Math.round(currentDetails.air_pressure_at_sea_level),
+          wind_speed: Math.round(currentDetails.wind_speed),
+          wind_direction: Math.round(currentDetails.wind_from_direction),
+          description: this.getWeatherDescription(currentSymbol),
+          icon: this.getWeatherIcon(currentSymbol),
+          sunrise: '06:00',
+          sunset: '18:00',
+        },
+        forecast
+      };
+    } catch (error) {
+      throw new Error(`Failed to fetch forecast data: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
+  // Get weather by city name (using coordinates for major cities)
+  async getWeatherByCity(city: string): Promise<WeatherData> {
+    // Comprehensive city coordinates database
+    const cityCoords: { [key: string]: { lat: number; lon: number; country: string } } = {
+      // Norway
+      'oslo': { lat: 59.9139, lon: 10.7522, country: 'Norway' },
+      'bergen': { lat: 60.3913, lon: 5.3221, country: 'Norway' },
+      'trondheim': { lat: 63.4305, lon: 10.3951, country: 'Norway' },
+      'stavanger': { lat: 58.9700, lon: 5.7331, country: 'Norway' },
+      'tromsø': { lat: 69.6492, lon: 18.9553, country: 'Norway' },
+      
+      // Sweden
+      'stockholm': { lat: 59.3293, lon: 18.0686, country: 'Sweden' },
+      'gothenburg': { lat: 57.7089, lon: 11.9746, country: 'Sweden' },
+      'malmö': { lat: 55.6050, lon: 13.0038, country: 'Sweden' },
+      
+      // Denmark
+      'copenhagen': { lat: 55.6761, lon: 12.5683, country: 'Denmark' },
+      'aarhus': { lat: 56.1629, lon: 10.2039, country: 'Denmark' },
+      
+      // Finland
+      'helsinki': { lat: 60.1699, lon: 24.9384, country: 'Finland' },
+      'tampere': { lat: 61.4978, lon: 23.7610, country: 'Finland' },
+      
+      // United Kingdom
+      'london': { lat: 51.5074, lon: -0.1278, country: 'United Kingdom' },
+      'manchester': { lat: 53.4808, lon: -2.2426, country: 'United Kingdom' },
+      'birmingham': { lat: 52.4862, lon: -1.8904, country: 'United Kingdom' },
+      'glasgow': { lat: 55.8642, lon: -4.2518, country: 'United Kingdom' },
+      'edinburgh': { lat: 55.9533, lon: -3.1883, country: 'United Kingdom' },
+      
+      // France
+      'paris': { lat: 48.8566, lon: 2.3522, country: 'France' },
+      'marseille': { lat: 43.2965, lon: 5.3698, country: 'France' },
+      'lyon': { lat: 45.7640, lon: 4.8357, country: 'France' },
+      
+      // Germany
+      'berlin': { lat: 52.5200, lon: 13.4050, country: 'Germany' },
+      'munich': { lat: 48.1351, lon: 11.5820, country: 'Germany' },
+      'hamburg': { lat: 53.5511, lon: 9.9937, country: 'Germany' },
+      'cologne': { lat: 50.9375, lon: 6.9603, country: 'Germany' },
+      
+      // Netherlands
+      'amsterdam': { lat: 52.3676, lon: 4.9041, country: 'Netherlands' },
+      'rotterdam': { lat: 51.9225, lon: 4.4792, country: 'Netherlands' },
+      
+      // Spain
+      'madrid': { lat: 40.4168, lon: -3.7038, country: 'Spain' },
+      'barcelona': { lat: 41.3851, lon: 2.1734, country: 'Spain' },
+      'valencia': { lat: 39.4699, lon: -0.3763, country: 'Spain' },
+      
+      // Italy
+      'rome': { lat: 41.9028, lon: 12.4964, country: 'Italy' },
+      'milan': { lat: 45.4642, lon: 9.1900, country: 'Italy' },
+      'naples': { lat: 40.8518, lon: 14.2681, country: 'Italy' },
+      
+      // United States
+      'new york': { lat: 40.7128, lon: -74.0060, country: 'United States' },
+      'los angeles': { lat: 34.0522, lon: -118.2437, country: 'United States' },
+      'chicago': { lat: 41.8781, lon: -87.6298, country: 'United States' },
+      'houston': { lat: 29.7604, lon: -95.3698, country: 'United States' },
+      'phoenix': { lat: 33.4484, lon: -112.0740, country: 'United States' },
+      'philadelphia': { lat: 39.9526, lon: -75.1652, country: 'United States' },
+      'san antonio': { lat: 29.4241, lon: -98.4936, country: 'United States' },
+      'san diego': { lat: 32.7157, lon: -117.1611, country: 'United States' },
+      'dallas': { lat: 32.7767, lon: -96.7970, country: 'United States' },
+      'san jose': { lat: 37.3382, lon: -121.8863, country: 'United States' },
+      
+      // Canada
+      'toronto': { lat: 43.6532, lon: -79.3832, country: 'Canada' },
+      'vancouver': { lat: 49.2827, lon: -123.1207, country: 'Canada' },
+      'montreal': { lat: 45.5017, lon: -73.5673, country: 'Canada' },
+      'calgary': { lat: 51.0447, lon: -114.0719, country: 'Canada' },
+      'edmonton': { lat: 53.5461, lon: -113.4938, country: 'Canada' },
+      
+      // Japan
+      'tokyo': { lat: 35.6762, lon: 139.6503, country: 'Japan' },
+      'osaka': { lat: 34.6937, lon: 135.5023, country: 'Japan' },
+      'kyoto': { lat: 35.0116, lon: 135.7681, country: 'Japan' },
+      'yokohama': { lat: 35.4437, lon: 139.6380, country: 'Japan' },
+      
+      // South Korea
+      'seoul': { lat: 37.5665, lon: 126.9780, country: 'South Korea' },
+      'busan': { lat: 35.1796, lon: 129.0756, country: 'South Korea' },
+      
+      // China
+      'beijing': { lat: 39.9042, lon: 116.4074, country: 'China' },
+      'shanghai': { lat: 31.2304, lon: 121.4737, country: 'China' },
+      'guangzhou': { lat: 23.1291, lon: 113.2644, country: 'China' },
+      'shenzhen': { lat: 22.3193, lon: 114.1694, country: 'China' },
+      
+      // Australia
+      'sydney': { lat: -33.8688, lon: 151.2093, country: 'Australia' },
+      'melbourne': { lat: -37.8136, lon: 144.9631, country: 'Australia' },
+      'brisbane': { lat: -27.4698, lon: 153.0251, country: 'Australia' },
+      'perth': { lat: -31.9505, lon: 115.8605, country: 'Australia' },
+      'adelaide': { lat: -34.9285, lon: 138.6007, country: 'Australia' },
+      
+      // New Zealand
+      'auckland': { lat: -36.8485, lon: 174.7633, country: 'New Zealand' },
+      'wellington': { lat: -41.2866, lon: 174.7756, country: 'New Zealand' },
+      
+      // India
+      'mumbai': { lat: 19.0760, lon: 72.8777, country: 'India' },
+      'delhi': { lat: 28.7041, lon: 77.1025, country: 'India' },
+      'bangalore': { lat: 12.9716, lon: 77.5946, country: 'India' },
+      'hyderabad': { lat: 17.3850, lon: 78.4867, country: 'India' },
+      'chennai': { lat: 13.0827, lon: 80.2707, country: 'India' },
+      
+      // Singapore
+      'singapore': { lat: 1.3521, lon: 103.8198, country: 'Singapore' },
+      
+      // Thailand
+      'bangkok': { lat: 13.7563, lon: 100.5018, country: 'Thailand' },
+      
+      // Malaysia
+      'kuala lumpur': { lat: 3.1390, lon: 101.6869, country: 'Malaysia' },
+      
+      // UAE
+      'dubai': { lat: 25.2048, lon: 55.2708, country: 'United Arab Emirates' },
+      'abu dhabi': { lat: 24.4539, lon: 54.3773, country: 'United Arab Emirates' },
+      
+      // Egypt
+      'cairo': { lat: 30.0444, lon: 31.2357, country: 'Egypt' },
+      'alexandria': { lat: 31.2001, lon: 29.9187, country: 'Egypt' },
+      
+      // South Africa
+      'johannesburg': { lat: -26.2041, lon: 28.0473, country: 'South Africa' },
+      'cape town': { lat: -33.9249, lon: 18.4241, country: 'South Africa' },
+      
+      // Kenya
+      'nairobi': { lat: -1.2921, lon: 36.8219, country: 'Kenya' },
+      
+      // Nigeria
+      'lagos': { lat: 6.5244, lon: 3.3792, country: 'Nigeria' },
+    };
+
+    const cityKey = city.toLowerCase();
+    const coords = cityCoords[cityKey];
+
+    if (!coords) {
+      throw new Error(`City "${city}" not found. Please use coordinates or a supported city name.`);
+    }
+
+    const weatherData = await this.getCurrentWeather(coords.lat, coords.lon);
+    weatherData.location.name = city.charAt(0).toUpperCase() + city.slice(1);
+    weatherData.location.country = coords.country;
+
+    return weatherData;
+  }
+
+  // Get weather icon URL (using OpenWeatherMap icons for consistency)
+  getWeatherIconUrl(iconCode: string): string {
+    return `https://openweathermap.org/img/wn/${iconCode}@2x.png`;
+  }
+
+  // Get weather description for ocean/calm theme
+  getWeatherMood(description: string): string {
+    const weatherMoods: { [key: string]: string } = {
+      'clear sky': 'Perfect for ocean meditation',
+      'few clouds': 'Gentle clouds for peaceful reflection',
+      'scattered clouds': 'Soft clouds creating a calm atmosphere',
+      'broken clouds': 'Cloudy skies for deep contemplation',
+      'overcast clouds': 'Overcast weather for introspective moments',
+      'light rain': 'Gentle rain sounds for relaxation',
+      'moderate rain': 'Rain creating a soothing atmosphere',
+      'heavy rain': 'Heavy rain for deep meditation',
+      'thunderstorm': 'Powerful weather for energy cleansing',
+      'snow': 'Peaceful snow for quiet reflection',
+      'mist': 'Mystical mist for spiritual connection',
+      'fog': 'Enveloping fog for inner peace',
+    };
+
+    return weatherMoods[description.toLowerCase()] || 'Weather perfect for mindfulness';
+  }
+
+  // Get activity recommendations based on weather
+  getActivityRecommendations(temp: number, description: string, windSpeed: number): {
+    type: 'indoor' | 'outdoor' | 'mixed';
+    activities: string[];
+    advice: string;
+    icon: string;
+  } {
+    const isCold = temp < 10;
+    const isWarm = temp > 20;
+    const isRainy = description.toLowerCase().includes('rain') || description.toLowerCase().includes('storm');
+    const isWindy = windSpeed > 20;
+    const isClear = description.toLowerCase().includes('clear') || description.toLowerCase().includes('sun');
+    const isCloudy = description.toLowerCase().includes('cloud') || description.toLowerCase().includes('overcast');
+
+    if (isCold || isRainy || isWindy) {
+      return {
+        type: 'indoor',
+        activities: [
+          'Cozy indoor meditation',
+          'Hot tea mindfulness',
+          'Warm blanket relaxation',
+          'Indoor yoga session',
+          'Reading meditation',
+          'Candle meditation'
+        ],
+        advice: 'Perfect weather for indoor mindfulness practices. Stay warm and cozy while connecting with your inner self.',
+        icon: '🏠'
+      };
+    } else if (isWarm && isClear) {
+      return {
+        type: 'outdoor',
+        activities: [
+          'Outdoor meditation',
+          'Nature walk mindfulness',
+          'Sun salutations',
+          'Beach meditation',
+          'Park relaxation',
+          'Garden mindfulness'
+        ],
+        advice: 'Beautiful weather for outdoor activities! Connect with nature and soak up the positive energy.',
+        icon: '🌞'
+      };
+    } else if (isCloudy && !isCold) {
+      return {
+        type: 'mixed',
+        activities: [
+          'Gentle outdoor walk',
+          'Balcony meditation',
+          'Indoor-outdoor flow',
+          'Window gazing',
+          'Light stretching',
+          'Mindful gardening'
+        ],
+        advice: 'Mild weather perfect for both indoor and outdoor mindfulness. Choose what feels right for you.',
+        icon: '🌤️'
+      };
+    } else {
+      return {
+        type: 'indoor',
+        activities: [
+          'Comfortable indoor practice',
+          'Mindful breathing',
+          'Guided meditation',
+          'Journaling session',
+          'Mindful cooking',
+          'Art therapy'
+        ],
+        advice: 'Good conditions for focused indoor mindfulness. Create your perfect peaceful environment.',
+        icon: '🧘'
+      };
+    }
+  }
+
+  // Get clothing recommendations
+  getClothingAdvice(temp: number, description: string): {
+    layers: string[];
+    accessories: string[];
+    advice: string;
+  } {
+    const isCold = temp < 10;
+    const isCool = temp >= 10 && temp < 20;
+    const isWarm = temp >= 20 && temp < 30;
+    const isHot = temp >= 30;
+    const isRainy = description.toLowerCase().includes('rain');
+
+    if (isCold) {
+      return {
+        layers: ['Warm jacket', 'Thermal layers', 'Warm hat', 'Gloves'],
+        accessories: ['Scarf', 'Warm socks', 'Thermal underwear'],
+        advice: 'Bundle up for comfort during your mindfulness practice.'
+      };
+    } else if (isCool) {
+      return {
+        layers: ['Light jacket', 'Long sleeves', 'Comfortable pants'],
+        accessories: ['Light scarf', 'Comfortable shoes'],
+        advice: 'Layer up for changing temperatures during your practice.'
+      };
+    } else if (isWarm) {
+      return {
+        layers: ['Light clothing', 'Breathable fabrics', 'Comfortable attire'],
+        accessories: ['Sunglasses', 'Light hat', 'Comfortable shoes'],
+        advice: 'Dress comfortably for outdoor mindfulness activities.'
+      };
+    } else if (isHot) {
+      return {
+        layers: ['Light, loose clothing', 'Breathable fabrics'],
+        accessories: ['Sunglasses', 'Light hat', 'Water bottle'],
+        advice: 'Stay cool and hydrated during your practice.'
+      };
+    } else {
+      return {
+        layers: ['Comfortable clothing', 'Weather-appropriate layers'],
+        accessories: ['Comfortable shoes'],
+        advice: 'Dress for comfort and weather conditions.'
+      };
+    }
+  }
+
+  // Get meditation session recommendations
+  getMeditationRecommendations(temp: number, description: string, humidity: number): {
+    sessionType: string;
+    duration: string;
+    focus: string;
+    benefits: string[];
+  } {
+    const isCold = temp < 10;
+    const isWarm = temp > 20;
+    const isRainy = description.toLowerCase().includes('rain');
+    const isHumid = humidity > 70;
+    const isClear = description.toLowerCase().includes('clear');
+
+    if (isCold) {
+      return {
+        sessionType: 'Warm & Cozy Meditation',
+        duration: '15-20 minutes',
+        focus: 'Inner warmth and comfort',
+        benefits: ['Builds inner strength', 'Creates comfort', 'Develops resilience', 'Warms the spirit']
+      };
+    } else if (isWarm && isClear) {
+      return {
+        sessionType: 'Sun Energy Meditation',
+        duration: '20-30 minutes',
+        focus: 'Solar energy absorption',
+        benefits: ['Boosts energy', 'Improves mood', 'Enhances vitality', 'Connects with nature']
+      };
+    } else if (isRainy) {
+      return {
+        sessionType: 'Rain Sound Meditation',
+        duration: '25-35 minutes',
+        focus: 'Rain rhythm and renewal',
+        benefits: ['Deep relaxation', 'Emotional cleansing', 'Mental clarity', 'Natural sound therapy']
+      };
+    } else if (isHumid) {
+      return {
+        sessionType: 'Breath Awareness Meditation',
+        duration: '15-20 minutes',
+        focus: 'Mindful breathing',
+        benefits: ['Improves breathing', 'Reduces stress', 'Increases focus', 'Balances energy']
+      };
+    } else {
+      return {
+        sessionType: 'Balanced Mindfulness',
+        duration: '20 minutes',
+        focus: 'Present moment awareness',
+        benefits: ['General wellness', 'Stress reduction', 'Mental clarity', 'Emotional balance']
+      };
+    }
+  }
+}
+
+export const weatherService = new WeatherService(); 

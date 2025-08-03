@@ -15,6 +15,10 @@ import {
   LogOut
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
+import DashboardWeather from "@/components/DashboardWeather";
+import OceanFactsCard from "@/components/OceanFactsCard";
+import MiniGamesCard from "@/components/MiniGamesCard";
+
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -123,12 +127,12 @@ const Dashboard = () => {
         <div className="container mx-auto px-6 py-8">
           {/* Welcome Section */}
           <div className="mb-8">
-            <h1 className={`text-3xl md:text-4xl font-bold ${theme === 'dark' ? 'text-white' : 'text-white'} mb-2`}>
+            <h1 className={`text-3xl md:text-4xl font-bold ${theme === 'dark' ? 'text-black' : 'text-white'} mb-2`}>
               Welcome back to{" "}
               <span className="text-cyan-400 font-bold drop-shadow-lg">Mind</span>
               <span className="text-purple-400 font-bold drop-shadow-lg">Tide</span>
             </h1>
-            <p className={`text-lg ${theme === 'dark' ? 'text-white/90' : 'text-white'}`}>
+            <p className={`text-lg ${theme === 'dark' ? 'text-black/90' : 'text-white'}`}>
               How are you feeling today? Let's continue your wellness journey.
             </p>
           </div>
@@ -140,9 +144,9 @@ const Dashboard = () => {
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className={`text-sm ${theme === 'dark' ? 'text-white/80' : 'text-mindTurquoise'} mb-1`}>{stat.title}</p>
-                      <p className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-mindTurquoise'}`}>{stat.value}</p>
-                      <p className={`text-sm ${theme === 'dark' ? 'text-white/70' : 'text-mindTurquoise'}`}>{stat.change} from last week</p>
+                      <p className={`text-sm ${theme === 'dark' ? 'text-cyan-400/80' : 'text-white'} mb-1`}>{stat.title}</p>
+                      <p className={`text-2xl font-bold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>{stat.value}</p>
+                      <p className={`text-sm ${theme === 'dark' ? 'text-cyan-400/70' : 'text-white'}`}>{stat.change} from last week</p>
                     </div>
                     <div className={`w-12 h-12 rounded-xl ${stat.gradient} flex items-center justify-center`}>
                       <stat.icon className="w-6 h-6 text-white" />
@@ -153,30 +157,42 @@ const Dashboard = () => {
             ))}
           </div>
 
-          {/* Quick Actions */}
-          <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_20px_rgba(139,92,246,0.5)]'} hover:scale-[1.02] transform p-6 mb-8`}>
-            <CardContent className="p-0">
-              <h2 className={`text-xl font-semibold ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'} mb-4`}>Quick Actions</h2>
-              <div className="flex flex-wrap gap-3">
-                <Button variant="tide" onClick={comingSoonToast} className="group">
-                  <Play className="w-4 h-4 group-hover:animate-pulse mr-2" />
-                  Start Meditation
-                </Button>
-                <Button variant="tide" onClick={comingSoonToast}>
-                  <Heart className="w-4 h-4 mr-2" />
-                  Log Mood
-                </Button>
-                <Button variant="tide" onClick={comingSoonToast}>
-                  <Timer className="w-4 h-4 mr-2" />
-                  Take a Break
-                </Button>
-                <Button variant="tide" onClick={comingSoonToast}>
-                  <Settings className="w-4 h-4 mr-2" />
-                  Settings
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+
+
+          {/* Weather, Ocean Facts, and Quick Actions - Stacked Vertically */}
+          <div className="space-y-6 mb-8">
+            {/* Weather, Ocean Facts, and Mini Games - Three Columns */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <OceanFactsCard />
+              <DashboardWeather />
+              <MiniGamesCard />
+            </div>
+            
+            {/* Quick Actions */}
+            <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_20px_rgba(139,92,246,0.5)]'} hover:scale-[1.02] transform p-6`}>
+              <CardContent className="p-0">
+                <h2 className={`text-xl font-semibold ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'} mb-4`}>Quick Actions</h2>
+                <div className="flex flex-wrap gap-3">
+                  <Button variant="tide" onClick={comingSoonToast} className="group">
+                    <Play className="w-4 h-4 group-hover:animate-pulse mr-2" />
+                    Start Meditation
+                  </Button>
+                  <Button variant="tide" onClick={comingSoonToast}>
+                    <Heart className="w-4 h-4 mr-2" />
+                    Log Mood
+                  </Button>
+                  <Button variant="tide" onClick={comingSoonToast}>
+                    <Timer className="w-4 h-4 mr-2" />
+                    Take a Break
+                  </Button>
+                  <Button variant="tide" onClick={comingSoonToast}>
+                    <Settings className="w-4 h-4 mr-2" />
+                    Settings
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
 
           {/* Feature Cards */}
           <div className="mb-8">
@@ -199,7 +215,7 @@ const Dashboard = () => {
                     </div>
                   </CardHeader>
                   <CardContent className="pt-0">
-                    <CardDescription className={`${theme === 'dark' ? 'text-white/80' : 'text-white'}`}>
+                    <CardDescription className={`${theme === 'dark' ? 'text-black/80' : 'text-white'}`}>
                       {feature.description}
                     </CardDescription>
                   </CardContent>
@@ -215,7 +231,7 @@ const Dashboard = () => {
               <h3 className={`text-xl font-semibold ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'} mb-2`}>
                 Today's Mindful Moment
               </h3>
-              <p className={`text-lg ${theme === 'dark' ? 'text-white/80' : 'text-white'} italic max-w-2xl mx-auto`}>
+              <p className={`text-lg ${theme === 'dark' ? 'text-black/80' : 'text-white'} italic max-w-2xl mx-auto`}>
                 "Like the ocean tides, our thoughts and emotions naturally ebb and flow. 
                 The key is learning to surf the waves rather than fighting against them."
               </p>

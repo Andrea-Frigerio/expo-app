@@ -2,521 +2,281 @@
 @tailwind components;
 @tailwind utilities;
 
-/* MindTide Design System - Sea-inspired calming palette */
+/* Custom CSS Variables */
+:root {
+  --background: 0 0% 100%;
+  --foreground: 222.2 84% 4.9%;
+  --card: 0 0% 100%;
+  --card-foreground: 222.2 84% 4.9%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222.2 84% 4.9%;
+  --primary: 221.2 83.2% 53.3%;
+  --primary-foreground: 210 40% 98%;
+  --secondary: 210 40% 96%;
+  --secondary-foreground: 222.2 84% 4.9%;
+  --muted: 210 40% 96%;
+  --muted-foreground: 215.4 16.3% 46.9%;
+  --accent: 210 40% 96%;
+  --accent-foreground: 222.2 84% 4.9%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 214.3 31.8% 91.4%;
+  --input: 214.3 31.8% 91.4%;
+  --ring: 221.2 83.2% 53.3%;
+  --radius: 0.75rem;
+  --chart-1: 12 76% 61%;
+  --chart-2: 173 58% 39%;
+  --chart-3: 197 37% 24%;
+  --chart-4: 43 74% 66%;
+  --chart-5: 27 87% 67%;
+}
 
-@layer base {
-  :root {
-    /* Ocean depths - Main backgrounds */
-    --background: 220 40% 8%;
-    --foreground: 180 20% 95%;
+.dark {
+  --background: 222.2 84% 4.9%;
+  --foreground: 210 40% 98%;
+  --card: 222.2 84% 4.9%;
+  --card-foreground: 210 40% 98%;
+  --popover: 222.2 84% 4.9%;
+  --popover-foreground: 210 40% 98%;
+  --primary: 217.2 91.2% 59.8%;
+  --primary-foreground: 222.2 84% 4.9%;
+  --secondary: 217.2 32.6% 17.5%;
+  --secondary-foreground: 210 40% 98%;
+  --muted: 217.2 32.6% 17.5%;
+  --muted-foreground: 215 20.2% 65.1%;
+  --accent: 217.2 32.6% 17.5%;
+  --accent-foreground: 210 40% 98%;
+  --destructive: 0 62.8% 30.6%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 217.2 32.6% 17.5%;
+  --input: 217.2 32.6% 17.5%;
+  --ring: 224.3 76.3% 94.1%;
+  --chart-1: 220 70% 50%;
+  --chart-2: 160 60% 45%;
+  --chart-3: 30 80% 55%;
+  --chart-4: 280 65% 60%;
+  --chart-5: 340 75% 55%;
+}
 
-    /* Deep water cards */
-    --card: 220 35% 12%;
-    --card-foreground: 180 15% 92%;
+/* Base Styles */
+* {
+  border-color: hsl(var(--border));
+}
 
-    /* Floating elements */
-    --popover: 220 35% 15%;
-    --popover-foreground: 180 15% 92%;
+body {
+  color: hsl(var(--foreground));
+  background: hsl(var(--background));
+}
 
-    /* Turquoise primary - main actions */
-    --primary: 180 85% 55%;
-    --primary-foreground: 220 40% 8%;
+/* Custom Gradients */
+.bg-gradient-ocean {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
 
-    /* Deep sea secondary */
-    --secondary: 220 30% 20%;
-    --secondary-foreground: 180 20% 85%;
+.bg-gradient-tide {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
 
-    /* Subtle waves */
-    --muted: 220 25% 18%;
-    --muted-foreground: 180 10% 65%;
+.bg-gradient-wave {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
 
-    /* Sea-green accent */
-    --accent: 165 75% 45%;
-    --accent-foreground: 220 40% 8%;
+/* Custom Shadows */
+.shadow-purple-glow {
+  box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
+}
 
-    /* Coral warnings */
-    --destructive: 0 75% 60%;
-    --destructive-foreground: 180 20% 95%;
+.shadow-purple-glow-hover {
+  box-shadow: 0 0 30px rgba(139, 92, 246, 0.5);
+}
 
-    /* Subtle borders like sea foam */
-    --border: 220 25% 25%;
-    --input: 220 25% 25%;
-    --ring: 180 85% 55%;
+.shadow-ocean {
+  box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+}
 
-    --radius: 1rem;
+.shadow-glow {
+  box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+}
 
-    /* Custom MindTide colors */
-    --ocean-deep: 220 45% 6%;
-    --ocean-mid: 220 40% 12%;
-    --purple-tide: 260 50% 35%;
-    --turquoise-wave: 180 85% 55%;
-    --sea-green: 165 75% 45%;
-    --foam-white: 180 20% 95%;
-    
-    /* New MindTide Ocean Theme Colors */
-    --mind-navy: 220 45% 6%; /* #0B132B */
-    --mind-turquoise: 180 85% 55%; /* #00CED1 */
-    --mind-green: 165 75% 45%; /* #2E8B57 */
-    --mind-violet: 260 50% 35%; /* #8A2BE2 */
-    --mind-fuchsia: 300 100% 50%; /* #FF00FF */
+/* Glass Card Effect */
+.glass-card {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
 
-    /* Gradients */
-    --gradient-ocean: linear-gradient(135deg, hsl(220 45% 6%), hsl(220 40% 12%));
-    --gradient-tide: linear-gradient(135deg, hsl(260 50% 35%), hsl(180 85% 55%));
-    --gradient-wave: linear-gradient(90deg, hsl(180 85% 55%), hsl(165 75% 45%));
-    --gradient-violet: linear-gradient(135deg, hsl(260 50% 35%), hsl(300 100% 50%));
-    --gradient-ocean-violet: linear-gradient(135deg, hsl(220 45% 6%), hsl(260 50% 35%));
+/* Smooth Transitions */
+.transition-smooth {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
 
-    /* Shadows with ocean colors */
-    --shadow-ocean: 0 10px 30px -10px hsl(220 45% 6% / 0.5);
-    --shadow-glow: 0 0 40px hsl(180 85% 55% / 0.2);
-    --shadow-purple-glow: 0 0 30px hsl(260 50% 35% / 0.4);
-    --shadow-purple-glow-hover: 0 0 40px hsl(260 50% 35% / 0.6);
-    --shadow-fuchsia-glow: 0 0 30px hsl(300 100% 50% / 0.3);
-    --shadow-fuchsia-glow-hover: 0 0 40px hsl(300 100% 50% / 0.5);
-
-    /* Smooth transitions */
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-
-    --sidebar-background: 0 0% 98%;
-
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
+/* Custom Animations */
+@keyframes glow-turquoise {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(0, 206, 209, 0.3);
   }
-
-  .dark {
-    /* Keep same ocean theme for dark mode consistency */
-    --background: 220 45% 6%;
-    --foreground: 180 20% 95%;
-  }
-
-  .light {
-    /* Light mode - soft sandy beige and aqua tones */
-    --background: 45 30% 98%;
-    --foreground: 220 40% 8%;
-
-    /* Light cards */
-    --card: 45 25% 96%;
-    --card-foreground: 220 40% 8%;
-
-    /* Light popover */
-    --popover: 45 25% 97%;
-    --popover-foreground: 220 40% 8%;
-
-    /* Aqua primary */
-    --primary: 180 85% 45%;
-    --primary-foreground: 45 30% 98%;
-
-    /* Soft secondary */
-    --secondary: 45 20% 92%;
-    --secondary-foreground: 220 40% 8%;
-
-    /* Muted tones */
-    --muted: 45 15% 90%;
-    --muted-foreground: 220 30% 40%;
-
-    /* Sea-green accent */
-    --accent: 165 75% 45%;
-    --accent-foreground: 45 30% 98%;
-
-    /* Coral warnings */
-    --destructive: 0 75% 60%;
-    --destructive-foreground: 45 30% 98%;
-
-    /* Light borders */
-    --border: 45 20% 85%;
-    --input: 45 20% 85%;
-    --ring: 180 85% 45%;
-
-    /* Light mode custom colors */
-    --ocean-deep: 45 25% 94%;
-    --ocean-mid: 45 20% 90%;
-    --purple-tide: 260 50% 35%;
-    --turquoise-wave: 180 85% 45%;
-    --sea-green: 165 75% 45%;
-    --foam-white: 220 40% 8%;
-
-    /* Light gradients */
-    --gradient-ocean: linear-gradient(135deg, hsl(45 30% 98%), hsl(45 25% 96%));
-    --gradient-tide: linear-gradient(135deg, hsl(260 50% 35%), hsl(180 85% 45%));
-    --gradient-wave: linear-gradient(90deg, hsl(180 85% 45%), hsl(165 75% 45%));
-    --gradient-violet: linear-gradient(135deg, hsl(260 50% 35%), hsl(300 100% 50%));
-    --gradient-ocean-violet: linear-gradient(135deg, hsl(45 30% 98%), hsl(260 50% 35%));
-
-    /* Light shadows */
-    --shadow-ocean: 0 10px 30px -10px hsl(220 40% 8% / 0.1);
-    --shadow-glow: 0 0 40px hsl(180 85% 45% / 0.2);
-    --shadow-purple-glow: 0 0 30px hsl(260 50% 35% / 0.3);
-    --shadow-purple-glow-hover: 0 0 40px hsl(260 50% 35% / 0.4);
-    --shadow-fuchsia-glow: 0 0 30px hsl(300 100% 50% / 0.2);
-    --shadow-fuchsia-glow-hover: 0 0 40px hsl(300 100% 50% / 0.3);
+  50% {
+    box-shadow: 0 0 30px rgba(0, 206, 209, 0.6);
   }
 }
 
-@layer base {
-  * {
-    @apply border-border;
+@keyframes glow-purple {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
   }
-
-  body {
-    @apply bg-background text-foreground;
-    min-height: 100vh;
-    font-feature-settings: "cv11", "ss01";
-    font-variation-settings: "opsz" 32;
-    position: relative;
-    overflow-x: hidden;
-    margin: 0;
-    padding: 0;
-  }
-
-  /* Dark mode background - much darker */
-  .dark body {
-    background: linear-gradient(135deg, #0B132B 0%, #1A1B3D 50%, #0F0F23 100%);
-  }
-
-  /* Light mode background - bright and light */
-  .light body {
-    background: linear-gradient(135deg, #F5F5DC 0%, #E6E6FA 50%, #F0F8FF 100%);
-  }
-
-  html {
-    scroll-behavior: smooth;
-  }
-
-  /* 3D Fluid Water Background Animation */
-  
-  /* 3D Perspective Container */
-  .perspective-1000 {
-    perspective: 1000px;
-  }
-  
-  /* 3D Transform Utilities */
-  .translate-z-\[-200px\] {
-    transform: translateZ(-200px);
-  }
-  
-  .translate-z-\[-100px\] {
-    transform: translateZ(-100px);
-  }
-  
-  .translate-z-\[0px\] {
-    transform: translateZ(0px);
-  }
-  
-  .translate-z-\[-50px\] {
-    transform: translateZ(-50px);
-  }
-  
-  /* Enhanced 3D Particles */
-  .particle-3d-1, .particle-3d-2, .particle-3d-3, .particle-3d-4, 
-  .particle-3d-5, .particle-3d-6, .particle-3d-7, .particle-3d-8 {
-    position: absolute;
-    width: 1.5px;
-    height: 1.5px;
-    background: rgba(124, 58, 237, 0.15);
-    border-radius: 50%;
-    box-shadow: 0 0 3px rgba(124, 58, 237, 0.25);
-    pointer-events: none;
-    transform-style: preserve-3d;
-  }
-
-  .particle-3d-1 {
-    top: 15%;
-    left: 8%;
-    animation: float-3d-particle-1 20s ease-in-out infinite;
-  }
-
-  .particle-3d-2 {
-    top: 65%;
-    left: 85%;
-    animation: float-3d-particle-2 25s ease-in-out infinite;
-  }
-
-  .particle-3d-3 {
-    top: 35%;
-    left: 65%;
-    animation: float-3d-particle-3 22s ease-in-out infinite;
-  }
-
-  .particle-3d-4 {
-    top: 75%;
-    left: 25%;
-    animation: float-3d-particle-4 28s ease-in-out infinite;
-  }
-
-  .particle-3d-5 {
-    top: 25%;
-    left: 92%;
-    animation: float-3d-particle-5 24s ease-in-out infinite;
-  }
-
-  .particle-3d-6 {
-    top: 80%;
-    left: 12%;
-    animation: float-3d-particle-6 30s ease-in-out infinite;
-  }
-
-  .particle-3d-7 {
-    top: 45%;
-    left: 78%;
-    animation: float-3d-particle-7 26s ease-in-out infinite;
-  }
-
-  .particle-3d-8 {
-    top: 90%;
-    left: 45%;
-    animation: float-3d-particle-8 32s ease-in-out infinite;
-  }
-
-  @keyframes float-3d-particle-1 {
-    0%, 100% { transform: translateY(0) translateX(0) translateZ(0); opacity: 0.2; }
-    25% { transform: translateY(-15px) translateX(8px) translateZ(10px); opacity: 0.5; }
-    50% { transform: translateY(-8px) translateX(-4px) translateZ(-5px); opacity: 0.3; }
-    75% { transform: translateY(-22px) translateX(12px) translateZ(15px); opacity: 0.6; }
-  }
-
-  @keyframes float-3d-particle-2 {
-    0%, 100% { transform: translateY(0) translateX(0) translateZ(0); opacity: 0.3; }
-    25% { transform: translateY(-12px) translateX(-6px) translateZ(-8px); opacity: 0.6; }
-    50% { transform: translateY(-20px) translateX(10px) translateZ(12px); opacity: 0.4; }
-    75% { transform: translateY(-4px) translateX(-10px) translateZ(-12px); opacity: 0.7; }
-  }
-
-  @keyframes float-3d-particle-3 {
-    0%, 100% { transform: translateY(0) translateX(0) translateZ(0); opacity: 0.2; }
-    25% { transform: translateY(-14px) translateX(5px) translateZ(8px); opacity: 0.5; }
-    50% { transform: translateY(-6px) translateX(-2px) translateZ(-3px); opacity: 0.3; }
-    75% { transform: translateY(-24px) translateX(11px) translateZ(18px); opacity: 0.6; }
-  }
-
-  @keyframes float-3d-particle-4 {
-    0%, 100% { transform: translateY(0) translateX(0) translateZ(0); opacity: 0.3; }
-    25% { transform: translateY(-10px) translateX(-5px) translateZ(-6px); opacity: 0.6; }
-    50% { transform: translateY(-18px) translateX(8px) translateZ(10px); opacity: 0.4; }
-    75% { transform: translateY(-2px) translateX(-8px) translateZ(-10px); opacity: 0.7; }
-  }
-
-  @keyframes float-3d-particle-5 {
-    0%, 100% { transform: translateY(0) translateX(0) translateZ(0); opacity: 0.2; }
-    25% { transform: translateY(-13px) translateX(3px) translateZ(6px); opacity: 0.5; }
-    50% { transform: translateY(-5px) translateX(-1px) translateZ(-2px); opacity: 0.3; }
-    75% { transform: translateY(-21px) translateX(9px) translateZ(14px); opacity: 0.6; }
-  }
-
-  @keyframes float-3d-particle-6 {
-    0%, 100% { transform: translateY(0) translateX(0) translateZ(0); opacity: 0.2; }
-    25% { transform: translateY(-9px) translateX(6px) translateZ(4px); opacity: 0.4; }
-    50% { transform: translateY(-6px) translateX(-4px) translateZ(-3px); opacity: 0.3; }
-    75% { transform: translateY(-16px) translateX(8px) translateZ(12px); opacity: 0.5; }
-  }
-
-  @keyframes float-3d-particle-7 {
-    0%, 100% { transform: translateY(0) translateX(0) translateZ(0); opacity: 0.2; }
-    25% { transform: translateY(-11px) translateX(4px) translateZ(7px); opacity: 0.4; }
-    50% { transform: translateY(-3px) translateX(-3px) translateZ(-2px); opacity: 0.3; }
-    75% { transform: translateY(-19px) translateX(10px) translateZ(16px); opacity: 0.5; }
-  }
-
-  @keyframes float-3d-particle-8 {
-    0%, 100% { transform: translateY(0) translateX(0) translateZ(0); opacity: 0.2; }
-    25% { transform: translateY(-8px) translateX(5px) translateZ(5px); opacity: 0.4; }
-    50% { transform: translateY(-4px) translateX(-2px) translateZ(-1px); opacity: 0.3; }
-    75% { transform: translateY(-14px) translateX(7px) translateZ(11px); opacity: 0.5; }
-  }
-
-
-
-  /* Enhanced content readability */
-  .content-overlay {
-    position: relative;
-    z-index: 1;
-    background: linear-gradient(
-      135deg,
-      hsl(220 45% 6% / 0.8),
-      hsl(220 40% 12% / 0.6)
-    );
-    backdrop-filter: blur(10px);
-    border-radius: 1rem;
-    border: 1px solid hsl(220 25% 25% / 0.3);
-  }
-
-  /* Subtle parallax effect for content */
-  .parallax-content {
-    position: relative;
-    z-index: 2;
-    transform: translateZ(0);
-  }
-
-  /* Gradient overlay for better wave blending */
-  .ocean-waves::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(
-      135deg,
-      hsl(220 45% 6% / 0.3),
-      hsl(220 40% 12% / 0.2)
-    );
-    pointer-events: none;
+  50% {
+    box-shadow: 0 0 30px rgba(139, 92, 246, 0.6);
   }
 }
 
-@layer components {
-  .glass-card {
-    @apply bg-card/50 backdrop-blur-xl border border-border/30 rounded-2xl;
-    box-shadow: var(--shadow-ocean);
-  }
+.animate-glow-turquoise {
+  animation: glow-turquoise 2s ease-in-out infinite;
+}
 
-  .ocean-gradient {
-    background: var(--gradient-ocean);
-  }
+.animate-glow-purple {
+  animation: glow-purple 2s ease-in-out infinite;
+}
 
-  .tide-gradient {
-    background: var(--gradient-tide);
-  }
+/* Wave Animation for Journal */
+.wave-animation {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
 
-  .wave-gradient {
-    background: var(--gradient-wave);
-  }
+.wave {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 200%;
+  height: 100%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z' opacity='.25' fill='%23ffffff'/%3E%3Cpath d='M0,0V15.81C13,36.92,27.64,56.86,47.69,72.05,99.41,111.27,165,111,224.58,91.58c31.15-10.15,60.09-26.07,89.67-39.8,40.92-19,84.73-46,130.83-49.67,36.26-2.85,70.9,9.42,98.6,31.56,31.77,25.39,62.32,62,103.63,73,40.44,10.79,81.35-6.69,119.13-24.28s75.16-39,116.92-43.05c59.73-5.85,113.28,22.88,168.9,38.84,30.2,8.66,59,6.17,87.09-7.5,22.43-10.89,48-26.93,60.65-49.24V0Z' opacity='.5' fill='%23ffffff'/%3E%3Cpath d='M0,0V5.63C149.93,59,314.09,71.32,475.83,42.57c43-7.64,84.23-20.12,127.61-26.46,59-8.63,120.23-12.07,181.22-6.88,69.85,5.9,138.32,28.53,206.8,34.05,73.84,5.36,147.54-16.88,218.75-33.4,69.85-16.14,138.32-43.66,206.8-49.24,36.15-3.92,70.9,9.42,98.6,31.56,31.77,25.39,62.32,62,103.63,73,40.44,10.79,81.35-6.69,119.13-24.28s75.16-39,116.92-43.05c59.73-5.85,113.28,22.88,168.9,38.84,30.2,8.66,59,6.17,87.09-7.5,22.43-10.89,48-26.93,60.65-49.24V0Z' fill='%23ffffff'/%3E%3C/svg%3E");
+  background-size: 50% 100%;
+  background-repeat: repeat-x;
+  animation: wave 20s linear infinite;
+}
 
-  .violet-gradient {
-    background: var(--gradient-violet);
-  }
+.wave-1 {
+  animation-delay: 0s;
+  opacity: 0.7;
+}
 
-  .ocean-violet-gradient {
-    background: var(--gradient-ocean-violet);
-  }
+.wave-2 {
+  animation-delay: -5s;
+  opacity: 0.5;
+}
 
-  .transition-smooth {
-    transition: var(--transition-smooth);
-  }
+.wave-3 {
+  animation-delay: -10s;
+  opacity: 0.3;
+}
 
-  /* Glow animations */
-  .animate-glow-purple {
-    animation: glow-purple 3s ease-in-out infinite;
+@keyframes wave {
+  0% {
+    transform: translateX(0);
   }
+  100% {
+    transform: translateX(-50%);
+  }
+}
 
-  .animate-glow-turquoise {
-    animation: glow-turquoise 3s ease-in-out infinite;
-  }
+/* Line clamp utility */
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 
-  @keyframes glow-purple {
-    0%, 100% {
-      box-shadow: 0 0 20px rgba(139, 92, 246, 0.3);
-    }
-    50% {
-      box-shadow: 0 0 30px rgba(139, 92, 246, 0.6);
-    }
-  }
+/* Parallax effect */
+.parallax-content {
+  position: relative;
+  z-index: 1;
+}
 
-  @keyframes glow-turquoise {
-    0%, 100% {
-      box-shadow: 0 0 20px rgba(0, 206, 209, 0.3);
-    }
-    50% {
-      box-shadow: 0 0 30px rgba(0, 206, 209, 0.6);
-    }
-  }
+/* MindTide specific colors */
+.text-mindTurquoise {
+  color: #00CED1;
+}
 
-  /* MindTide specific components */
-  .mindtide-card {
-    @apply bg-card/50 backdrop-blur-xl border border-border/30 rounded-2xl;
-    box-shadow: var(--shadow-ocean);
-    transition: var(--transition-smooth);
-  }
+/* Custom button variants */
+.btn-journal {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 1rem;
+  padding: 0.75rem 1.5rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
 
-  .mindtide-card:hover {
-    box-shadow: var(--shadow-fuchsia-glow);
-    border-color: hsl(300 100% 50% / 0.3);
-  }
+.btn-journal:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+}
 
-  .mindtide-button {
-    @apply bg-mindViolet text-white px-6 py-3 rounded-lg font-medium;
-    transition: var(--transition-smooth);
-    box-shadow: var(--shadow-purple-glow);
+/* Floating bottle animation */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
   }
+  50% {
+    transform: translateY(-10px);
+  }
+}
 
-  .mindtide-button:hover {
-    @apply bg-mindFuchsia;
-    box-shadow: var(--shadow-fuchsia-glow-hover);
-    transform: translateY(-2px);
-  }
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
 
-  .mindtide-navbar {
-    @apply bg-background/80 backdrop-blur-xl border-b border-border/30;
-    box-shadow: var(--shadow-ocean);
-  }
+/* Journal specific styles */
+.journal-modal {
+  backdrop-filter: blur(10px);
+}
 
-  .mindtide-heading {
-    @apply text-mindViolet font-bold;
-  }
+.journal-entry {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(10px);
+  border-radius: 1rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
 
-  .mindtide-link {
-    @apply text-mindTurquoise hover:text-mindFuchsia transition-colors duration-300;
-    position: relative;
-  }
+/* Mood-specific animations */
+.mood-calm {
+  background: linear-gradient(135deg, #87CEEB 0%, #B0E0E6 100%);
+}
 
-  .mindtide-link::after {
-    content: '';
-    position: absolute;
-    bottom: -2px;
-    left: 0;
-    width: 0;
-    height: 2px;
-    background: linear-gradient(90deg, hsl(300 100% 50%), hsl(260 50% 35%));
-    transition: width 0.3s ease;
-  }
+.mood-energized {
+  background: linear-gradient(135deg, #4682B4 0%, #87CEEB 100%);
+}
 
-  .mindtide-link:hover::after {
-    width: 100%;
-  }
+.mood-stormy {
+  background: linear-gradient(135deg, #696969 0%, #A9A9A9 100%);
+}
 
-  /* Enhanced shadcn/ui integration */
-  .glass-card {
-    @apply bg-card/50 backdrop-blur-xl border border-border/30 rounded-2xl;
-    box-shadow: var(--shadow-ocean);
-    transition: var(--transition-smooth);
-    background: linear-gradient(
-      135deg,
-      hsl(220 35% 12% / 0.8),
-      hsl(220 35% 15% / 0.6)
-    );
-    backdrop-filter: blur(20px);
-  }
+.mood-numb {
+  background: linear-gradient(135deg, #D3D3D3 0%, #F5F5F5 100%);
+}
 
-  .glass-card:hover {
-    box-shadow: var(--shadow-fuchsia-glow);
-    border-color: hsl(300 100% 50% / 0.3);
-    background: linear-gradient(
-      135deg,
-      hsl(220 35% 12% / 0.9),
-      hsl(220 35% 15% / 0.7)
-    );
-  }
+.mood-joyful {
+  background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+}
 
-  /* Enhanced navbar for animated background */
-  .mindtide-navbar {
-    @apply bg-background/80 backdrop-blur-xl border-b border-border/30;
-    box-shadow: var(--shadow-ocean);
-    background: linear-gradient(
-      135deg,
-      hsl(220 45% 6% / 0.9),
-      hsl(220 40% 12% / 0.7)
-    );
-    backdrop-filter: blur(20px);
-  }
+/* Custom scrollbar styles */
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: rgba(156, 163, 175, 0.5);
+  border-radius: 3px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: rgba(156, 163, 175, 0.8);
 }

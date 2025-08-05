@@ -18,12 +18,64 @@ interface UseWeatherReturn {
   getWeatherByCity: (city: string) => Promise<void>;
 }
 
+// Cache utilities
+const CACHE_KEYS = {
+  WEATHER_DATA: 'mindtide-weather-data',
+  LOCATION: 'mindtide-cached-location',
+  CITY: 'mindtide-cached-city',
+  LAST_FETCH: 'mindtide-weather-last-fetch'
+};
+
+const CACHE_DURATION = 60 * 60 * 1000; // 60 minutes in milliseconds
+
+const getCachedWeather = (): WeatherData | null => {
+  try {
+    const cached = localStorage.getItem(CACHE_KEYS.WEATHER_DATA);
+    const lastFetch = localStorage.getItem(CACHE_KEYS.LAST_FETCH);
+    
+    if (!cached || !lastFetch) return null;
+    
+    const timestamp = parseInt(lastFetch);
+    const isExpired = Date.now() - timestamp > CACHE_DURATION;
+    
+    if (isExpired) {
+      // Clean up expired cache
+      localStorage.removeItem(CACHE_KEYS.WEATHER_DATA);
+      localStorage.removeItem(CACHE_KEYS.LAST_FETCH);
+      return null;
+    }
+    
+    return JSON.parse(cached);
+  } catch (error) {
+    console.error('Error reading cached weather:', error);
+    return null;
+  }
+};
+
+const setCachedWeather = (weather: WeatherData): void => {
+  try {
+    localStorage.setItem(CACHE_KEYS.WEATHER_DATA, JSON.stringify(weather));
+    localStorage.setItem(CACHE_KEYS.LAST_FETCH, Date.now().toString());
+  } catch (error) {
+    console.error('Error caching weather data:', error);
+  }
+};
+
+const clearWeatherCache = (): void => {
+  try {
+    localStorage.removeItem(CACHE_KEYS.WEATHER_DATA);
+    localStorage.removeItem(CACHE_KEYS.LAST_FETCH);
+  } catch (error) {
+    console.error('Error clearing weather cache:', error);
+  }
+};
+
 export const useWeather = (options: UseWeatherOptions = {}): UseWeatherReturn => {
   const { lat, lon, city, autoFetch = true } = options;
   const [currentLocation, setCurrentLocation] = useState<{ lat: number; lon: number } | null>(null);
   const [selectedCity, setSelectedCity] = useState<string | null>(city || null);
 
-  // Get user's current location
+  // Get user's current location with better error handling
   const getCurrentLocation = useCallback((): Promise<{ lat: number; lon: number }> => {
     return new Promise((resolve, reject) => {
       if (!navigator.geolocation) {
@@ -31,24 +83,30 @@ export const useWeather = (options: UseWeatherOptions = {}): UseWeatherReturn =>
         return;
       }
 
+      const timeoutId = setTimeout(() => {
+        reject(new Error('Geolocation request timed out'));
+      }, 5000); // 5 second timeout
+
       navigator.geolocation.getCurrentPosition(
         (position) => {
+          clearTimeout(timeoutId);
           const { latitude, longitude } = position.coords;
           resolve({ lat: latitude, lon: longitude });
         },
         (error) => {
+          clearTimeout(timeoutId);
           reject(new Error(`Geolocation error: ${error.message}`));
         },
         {
-          enableHighAccuracy: true,
-          timeout: 10000,
-          maximumAge: 60000,
+          enableHighAccuracy: false, // Changed to false for faster response
+          timeout: 5000, // Reduced timeout
+          maximumAge: 300000, // 5 minutes cache
         }
       );
     });
   }, []);
 
-  // Query for current weather
+  // Query for current weather with comprehensive caching
   const {
     data: weather,
     isLoading,
@@ -57,32 +115,87 @@ export const useWeather = (options: UseWeatherOptions = {}): UseWeatherReturn =>
   } = useQuery({
     queryKey: ['weather', currentLocation?.lat, currentLocation?.lon, selectedCity],
     queryFn: async () => {
+      // First, try to get cached weather data
+      const cachedWeather = getCachedWeather();
+      if (cachedWeather) {
+        console.log('Using cached weather data');
+        return cachedWeather;
+      }
+
+      // If no cache, fetch fresh data
+      let freshWeather: WeatherData;
       if (selectedCity) {
-        return await weatherService.getWeatherByCity(selectedCity);
+        freshWeather = await weatherService.getWeatherByCity(selectedCity);
       } else if (currentLocation) {
-        return await weatherService.getCurrentWeather(currentLocation.lat, currentLocation.lon);
+        freshWeather = await weatherService.getCurrentWeather(currentLocation.lat, currentLocation.lon);
       } else {
         throw new Error('No location or city provided');
       }
+
+      // Cache the fresh weather data
+      setCachedWeather(freshWeather);
+      console.log('Fetched and cached fresh weather data');
+      
+      return freshWeather;
     },
     enabled: autoFetch && (!!currentLocation || !!selectedCity),
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    retry: 3,
+    staleTime: CACHE_DURATION, // Use the same duration as cache
+    gcTime: CACHE_DURATION * 2, // Double the cache time for React Query
+    retry: 2, // Reduced retries
+    retryDelay: 1000, // 1 second delay between retries
+    refetchOnWindowFocus: false, // Don't refetch on window focus
+    refetchOnMount: false, // Don't refetch on mount if we have cached data
+    refetchOnReconnect: false, // Don't refetch on reconnect
   });
 
-  // Initialize location
+  // Initialize location with better fallback handling
   useEffect(() => {
     const initializeLocation = async () => {
       try {
         if (lat && lon) {
           setCurrentLocation({ lat, lon });
         } else if (autoFetch && !selectedCity) {
+          // Check if we have cached location in localStorage
+          const cachedLocation = localStorage.getItem(CACHE_KEYS.LOCATION);
+          if (cachedLocation) {
+            try {
+              const { lat: cachedLat, lon: cachedLon, timestamp } = JSON.parse(cachedLocation);
+              const isExpired = Date.now() - timestamp > 30 * 60 * 1000; // 30 minutes
+              
+              if (!isExpired) {
+                setCurrentLocation({ lat: cachedLat, lon: cachedLon });
+                return;
+              }
+            } catch (e) {
+              // Invalid cached data, continue to get fresh location
+            }
+          }
+
           const location = await getCurrentLocation();
           setCurrentLocation(location);
+          
+          // Cache the location
+          localStorage.setItem(CACHE_KEYS.LOCATION, JSON.stringify({
+            ...location,
+            timestamp: Date.now()
+          }));
         }
       } catch (error) {
         console.error('Failed to get location:', error);
-        // Fallback to default location (you can set this in your .env)
+        
+        // Try to use cached location even if expired
+        const cachedLocation = localStorage.getItem(CACHE_KEYS.LOCATION);
+        if (cachedLocation) {
+          try {
+            const { lat: cachedLat, lon: cachedLon } = JSON.parse(cachedLocation);
+            setCurrentLocation({ lat: cachedLat, lon: cachedLon });
+            return;
+          } catch (e) {
+            // Invalid cached data
+          }
+        }
+        
+        // Fallback to default location
         const defaultLat = import.meta.env.VITE_DEFAULT_LAT;
         const defaultLon = import.meta.env.VITE_DEFAULT_LON;
         
@@ -100,24 +213,47 @@ export const useWeather = (options: UseWeatherOptions = {}): UseWeatherReturn =>
 
   const getWeatherByLocation = useCallback(async (lat: number, lon: number) => {
     setCurrentLocation({ lat, lon });
+    setSelectedCity(null);
+    
+    // Clear weather cache when location changes
+    clearWeatherCache();
+    
+    // Cache the new location
+    localStorage.setItem(CACHE_KEYS.LOCATION, JSON.stringify({
+      lat,
+      lon,
+      timestamp: Date.now()
+    }));
   }, []);
 
   const getWeatherByCity = useCallback(async (cityName: string) => {
     setCurrentLocation(null);
     setSelectedCity(cityName);
+    
+    // Clear weather cache when city changes
+    clearWeatherCache();
+    
+    // Cache the selected city
+    localStorage.setItem(CACHE_KEYS.CITY, cityName);
   }, []);
+
+  // Enhanced refetch that clears cache
+  const enhancedRefetch = useCallback(() => {
+    clearWeatherCache();
+    refetch();
+  }, [refetch]);
 
   return {
     weather: weather || null,
     isLoading,
     error: error ? (error as Error).message : null,
-    refetch,
+    refetch: enhancedRefetch,
     getWeatherByLocation,
     getWeatherByCity,
   };
 };
 
-// Hook for weather forecast
+// Hook for weather forecast with improved caching
 export const useWeatherForecast = (lat?: number, lon?: number) => {
   return useQuery({
     queryKey: ['weather-forecast', lat, lon],
@@ -128,7 +264,10 @@ export const useWeatherForecast = (lat?: number, lon?: number) => {
       return await weatherService.getWeatherForecast(lat, lon);
     },
     enabled: !!lat && !!lon,
-    staleTime: 30 * 60 * 1000, // 30 minutes
-    retry: 3,
+    staleTime: 60 * 60 * 1000, // 1 hour
+    gcTime: 2 * 60 * 60 * 1000, // 2 hours
+    retry: 2,
+    retryDelay: 1000,
+    refetchOnWindowFocus: false,
   });
 }; 

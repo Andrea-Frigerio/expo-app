@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
+import React, { useState, useMemo } from 'react';
+import { Card, CardContent } from './ui/card';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { useWeather } from '../hooks/useWeather';
@@ -12,12 +12,15 @@ interface DashboardWeatherProps {
 }
 
 const DashboardWeather: React.FC<DashboardWeatherProps> = ({ className = '' }) => {
-  const { weather, isLoading, error, getWeatherByCity } = useWeather();
+  const { weather, isLoading, error, getWeatherByCity } = useWeather({ autoFetch: true });
   const { theme } = useTheme();
   const [showCitySearch, setShowCitySearch] = useState(false);
 
-  const getWeatherIcon = (description: string) => {
-    const desc = description.toLowerCase();
+  // Memoize weather icon to prevent unnecessary re-renders
+  const weatherIcon = useMemo(() => {
+    if (!weather) return <Sun className={`w-6 h-6 ${theme === 'dark' ? 'text-purple-400' : 'text-yellow-400'}`} />;
+    
+    const desc = weather.current.description.toLowerCase();
     const iconColor = theme === 'dark' ? 'text-purple-400' : '';
     
     if (desc.includes('clear')) return <Sun className={`w-6 h-6 ${iconColor || 'text-yellow-400'}`} />;
@@ -25,24 +28,29 @@ const DashboardWeather: React.FC<DashboardWeatherProps> = ({ className = '' }) =
     if (desc.includes('cloud')) return <Cloud className={`w-6 h-6 ${iconColor || 'text-gray-400'}`} />;
     if (desc.includes('wind')) return <Wind className={`w-6 h-6 ${iconColor || 'text-cyan-400'}`} />;
     return <Sun className={`w-6 h-6 ${iconColor || 'text-yellow-400'}`} />;
-  };
+  }, [weather, theme]);
 
-  const getWeatherMood = (description: string, temp: number) => {
-    const desc = description.toLowerCase();
+  // Memoize weather mood to prevent unnecessary re-renders
+  const weatherMood = useMemo(() => {
+    if (!weather) return 'Weather data loading...';
+    
+    const desc = weather.current.description.toLowerCase();
+    const temp = weather.current.temp;
+    
     if (temp < 10) return 'Cozy indoor meditation';
     if (temp > 25) return 'Stay cool and hydrated';
     if (desc.includes('rain')) return 'Perfect for rain meditation';
     if (desc.includes('clear')) return 'Great for outdoor practice';
     return 'Ideal for mindfulness';
-  };
+  }, [weather]);
 
   if (isLoading) {
     return (
-      <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_20px_rgba(139,92,246,0.5)]'} hover:scale-105 transform ${className}`}>
-        <CardContent className="p-6">
-          <div className="flex items-center justify-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-cyan-400"></div>
-            <span className={`ml-3 ${theme === 'dark' ? 'text-black' : 'text-white'}`}>
+      <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_20px_rgba(139,92,246,0.5)]'} hover:scale-[1.02] transform p-4 w-full h-full flex flex-col ${className}`}>
+        <CardContent className="p-0 flex flex-col h-full">
+          <div className="flex items-center justify-center py-8 flex-1">
+            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-cyan-400"></div>
+            <span className={`ml-3 text-sm ${theme === 'dark' ? 'text-black' : 'text-white'}`}>
               Loading weather...
             </span>
           </div>
@@ -51,71 +59,62 @@ const DashboardWeather: React.FC<DashboardWeatherProps> = ({ className = '' }) =
     );
   }
 
-  if (error) {
+  if (error || !weather) {
     return (
-      <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_20px_rgba(139,92,246,0.5)]'} hover:scale-105 transform ${className}`}>
-        <CardContent className="p-6">
-          <div className="text-center">
-            <p className={`text-sm ${theme === 'dark' ? 'text-black/70' : 'text-white/70'} mb-3`}>
-              Weather data unavailable
-            </p>
+      <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_20px_rgba(139,92,246,0.5)]'} hover:scale-[1.02] transform p-4 w-full h-full flex flex-col ${className}`}>
+        <CardContent className="p-0 flex flex-col h-full">
+          {/* Compact Header */}
+          <div className="flex items-center justify-between mb-3">
+            <h2 className={`text-lg font-semibold ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'} flex items-center gap-2`}>
+              <MapPin className="w-4 h-4 text-cyan-400" />
+              Weather
+            </h2>
             <Button 
-              variant="outline" 
+              variant="ghost" 
               size="sm"
               onClick={() => setShowCitySearch(!showCitySearch)}
-              className="bg-white/10 border-white/20 text-white hover:bg-white/20"
+              className="text-white/70 hover:text-white p-1"
             >
-              <MapPin className="w-4 h-4 mr-2" />
-              Add City
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  if (!weather) {
-    return (
-      <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_20px_rgba(139,92,246,0.5)]'} hover:scale-105 transform ${className}`}>
-        <CardHeader>
-          <CardTitle className={`flex items-center gap-2 ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'}`}>
-            <MapPin className="w-5 h-5" />
-            Weather
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="text-center">
-            <p className={`text-sm ${theme === 'dark' ? 'text-black/70' : 'text-white/70'} mb-3`}>
-              No weather data available
-            </p>
-            <Button 
-              variant="outline" 
-              size="sm"
-              onClick={() => setShowCitySearch(!showCitySearch)}
-              className="bg-white/10 border-white/20 text-white hover:bg-white/20"
-            >
-              <MapPin className="w-4 h-4 mr-2" />
-              Add City
+              <MapPin className="w-3 h-3 text-cyan-400" />
             </Button>
           </div>
           
-          {showCitySearch && (
-            <div className="mt-4">
-              <CitySearch />
+          <div className="space-y-3 flex-1 flex flex-col">
+            <div className="text-center py-4 flex-1 flex items-center justify-center">
+              <div>
+                <p className={`text-sm ${theme === 'dark' ? 'text-black/70' : 'text-white/70'} mb-3`}>
+                  Weather data unavailable
+                </p>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => setShowCitySearch(!showCitySearch)}
+                  className="bg-white/10 border-white/20 text-white hover:bg-white/20"
+                >
+                  <MapPin className="w-4 h-4 mr-2 text-cyan-400" />
+                  Add City
+                </Button>
+              </div>
             </div>
-          )}
+            
+            {showCitySearch && (
+              <div className="pt-3 border-t border-white/10">
+                <CitySearch onCitySelect={getWeatherByCity} />
+              </div>
+            )}
+          </div>
         </CardContent>
       </Card>
     );
   }
 
   return (
-    <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_20px_rgba(139,92,246,0.5)]'} hover:scale-[1.02] transform p-4 max-w-xs ${className}`}>
-      <CardContent className="p-0">
+    <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_20px_rgba(139,92,246,0.5)]'} hover:scale-[1.02] transform p-4 w-full h-full flex flex-col ${className}`}>
+      <CardContent className="p-0 flex flex-col h-full">
         {/* Compact Header */}
         <div className="flex items-center justify-between mb-3">
           <h2 className={`text-lg font-semibold ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'} flex items-center gap-2`}>
-            <MapPin className="w-4 h-4" />
+            <MapPin className="w-4 h-4 text-cyan-400" />
             Weather
           </h2>
           <Button 
@@ -124,14 +123,14 @@ const DashboardWeather: React.FC<DashboardWeatherProps> = ({ className = '' }) =
             onClick={() => setShowCitySearch(!showCitySearch)}
             className="text-white/70 hover:text-white p-1"
           >
-            <MapPin className="w-3 h-3" />
+            <MapPin className="w-3 h-3 text-cyan-400" />
           </Button>
         </div>
         
-        <div className="space-y-3">
+        <div className="space-y-3 flex-1 flex flex-col">
           {/* Compact Current Weather */}
           <div className="flex items-center gap-2">
-            {getWeatherIcon(weather.current.description)}
+            {weatherIcon}
             <div className="flex-1">
               <p className={`text-xl font-bold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>
                 {weather.current.temp}°C
@@ -167,11 +166,11 @@ const DashboardWeather: React.FC<DashboardWeatherProps> = ({ className = '' }) =
           </div>
 
           {/* Compact Weather Mood */}
-          <div className="pt-2 border-t border-white/10">
+          <div className="pt-2 border-t border-white/10 mt-auto">
             <div className="flex items-center gap-1">
               <Brain className="w-3 h-3 text-cyan-400" />
               <Badge variant="secondary" className="bg-gradient-tide text-primary-foreground text-xs px-2 py-1">
-                {getWeatherMood(weather.current.description, weather.current.temp)}
+                {weatherMood}
               </Badge>
             </div>
           </div>

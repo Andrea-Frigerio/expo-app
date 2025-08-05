@@ -1,19 +1,88 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { WeatherWidget } from '../components/WeatherWidget';
 import { WeatherNotifications, WeatherStatus } from '../components/WeatherNotifications';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
-import { Cloud, Sun, CloudRain, CloudLightning, Snowflake, Wind, Bell, Activity } from 'lucide-react';
+import { Cloud, Sun, CloudRain, CloudLightning, Snowflake, Wind, Bell, Activity, X, Volume2, VolumeX, Moon } from 'lucide-react';
+import { useTheme } from '../contexts/ThemeContext';
+import { useNavigate } from 'react-router-dom';
 
 const WeatherDemo: React.FC = () => {
+  const { theme, toggleTheme } = useTheme();
+  const navigate = useNavigate();
+  const [isSoundEnabled, setIsSoundEnabled] = useState(true);
+
+  const handleClose = () => {
+    navigate('/');
+  };
+
+  const handleSoundToggle = () => {
+    setIsSoundEnabled(!isSoundEnabled);
+  };
+
   return (
     <div className="min-h-screen relative">
       {/* Ocean Background Effect */}
       <div className="absolute inset-0 bg-gradient-to-b from-blue-900 via-blue-800 to-blue-900 animate-pulse"></div>
       
+      {/* Header with Controls */}
+      <div className="absolute top-0 left-0 right-0 z-20 p-6 flex items-center justify-between">
+        <Button
+          onClick={handleClose}
+          className="btn-journal group relative overflow-hidden"
+        >
+          <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                     <div className="relative flex items-center space-x-2">
+             <X className="w-4 h-4 text-black" />
+             <span className="font-semibold text-black">Close</span>
+           </div>
+          
+          {/* Floating particles */}
+          <div className="absolute inset-0 pointer-events-none">
+            <div className="absolute top-1/4 left-1/4 w-1 h-1 bg-white/60 rounded-full animate-ping"></div>
+            <div className="absolute bottom-1/4 right-1/4 w-1 h-1 bg-white/40 rounded-full animate-ping" style={{ animationDelay: '1s' }}></div>
+          </div>
+        </Button>
+        
+        <div className="flex items-center space-x-2">
+          <Button
+            onClick={handleSoundToggle}
+            className="btn-journal group relative overflow-hidden"
+          >
+            <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                       <div className="relative flex items-center space-x-2">
+             {isSoundEnabled ? <Volume2 className="w-4 h-4 text-black" /> : <VolumeX className="w-4 h-4 text-black" />}
+             <span className="font-semibold text-black">{isSoundEnabled ? 'Sound On' : 'Sound Off'}</span>
+           </div>
+            
+            {/* Floating particles */}
+            <div className="absolute inset-0 pointer-events-none">
+              <div className="absolute top-1/4 left-1/4 w-1 h-1 bg-white/60 rounded-full animate-ping"></div>
+              <div className="absolute bottom-1/4 right-1/4 w-1 h-1 bg-white/40 rounded-full animate-ping" style={{ animationDelay: '1s' }}></div>
+            </div>
+          </Button>
+          <Button
+            onClick={toggleTheme}
+            className="btn-journal group relative overflow-hidden"
+          >
+            <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                       <div className="relative flex items-center space-x-2">
+             {theme === 'dark' ? <Sun className="w-4 h-4 text-black" /> : <Moon className="w-4 h-4 text-black" />}
+             <span className="font-semibold text-black">{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
+           </div>
+            
+            {/* Floating particles */}
+            <div className="absolute inset-0 pointer-events-none">
+              <div className="absolute top-1/4 left-1/4 w-1 h-1 bg-white/60 rounded-full animate-ping"></div>
+              <div className="absolute bottom-1/4 right-1/4 w-1 h-1 bg-white/40 rounded-full animate-ping" style={{ animationDelay: '1s' }}></div>
+            </div>
+          </Button>
+        </div>
+      </div>
+      
       {/* Content */}
-      <div className="relative z-10 container mx-auto px-4 py-8">
+      <div className="relative z-10 container mx-auto px-4 py-8 pt-24">
         <div className="max-w-4xl mx-auto">
           {/* Header */}
           <div className="text-center mb-8">

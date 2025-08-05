@@ -84,8 +84,8 @@ const MiniGamesCard: React.FC<MiniGamesCardProps> = ({ className = '' }) => {
   };
 
   return (
-    <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_20px_rgba(139,92,246,0.5)]'} hover:scale-[1.02] transform p-4 max-w-xs ${className}`}>
-      <CardContent className="p-0">
+    <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_20px_rgba(139,92,246,0.5)]'} hover:scale-[1.02] transform p-4 w-full h-full flex flex-col ${className}`}>
+      <CardContent className="p-0 flex flex-col h-full">
         {/* Compact Header */}
         <div className="flex items-center justify-between mb-3">
           <h2 className={`text-lg font-semibold ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'} flex items-center gap-2`}>
@@ -98,11 +98,11 @@ const MiniGamesCard: React.FC<MiniGamesCardProps> = ({ className = '' }) => {
             onClick={nextGame}
             className="text-white/70 hover:text-white p-1"
           >
-            <Star className="w-3 h-3" />
+            <Star className="w-3 h-3 text-cyan-400" />
           </Button>
         </div>
         
-        <div className="space-y-3">
+        <div className="space-y-3 flex-1 flex flex-col">
           {/* Current Game */}
           <div className="flex items-center gap-2">
             {currentGame.icon}
@@ -138,7 +138,7 @@ const MiniGamesCard: React.FC<MiniGamesCardProps> = ({ className = '' }) => {
           </div>
 
           {/* Game Mood */}
-          <div className="pt-2 border-t border-white/10">
+          <div className="pt-2 border-t border-white/10 mt-auto">
             <div className="flex items-center gap-1">
               <Brain className="w-3 h-3 text-cyan-400" />
               <Badge variant="secondary" className="bg-gradient-tide text-primary-foreground text-xs px-2 py-1">

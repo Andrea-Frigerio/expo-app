@@ -11,6 +11,7 @@ import ClickRipple from "./components/ClickRipple";
 
 // Dynamic imports for code splitting
 const Index = lazy(() => import("./pages/Index"));
+const Landing = lazy(() => import("./pages/Landing"));
 const Auth = lazy(() => import("./pages/Auth"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const TestOcean = lazy(() => import("./pages/TestOcean"));
@@ -37,6 +38,7 @@ const App = () => (
           <Suspense fallback={<LoadingScreen />}>
             <Routes>
               <Route path="/" element={<Index />} />
+              <Route path="/landing" element={<Landing />} />
               <Route path="/auth" element={<Auth />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/test-ocean" element={<TestOcean />} />

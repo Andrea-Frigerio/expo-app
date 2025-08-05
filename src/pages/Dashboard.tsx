@@ -12,12 +12,15 @@ import {
   Calendar,
   Settings,
   Play,
-  LogOut
+  LogOut,
+  BookOpen
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import DashboardWeather from "@/components/DashboardWeather";
 import OceanFactsCard from "@/components/OceanFactsCard";
 import MiniGamesCard from "@/components/MiniGamesCard";
+import JournalButton from "@/components/JournalButton";
+import JournalModal from "@/components/JournalModal";
 
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
@@ -27,6 +30,7 @@ const Dashboard = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { theme } = useTheme();
+  const [isJournalOpen, setIsJournalOpen] = useState(false);
 
   const handleLogout = () => {
     toast({
@@ -41,6 +45,14 @@ const Dashboard = () => {
       title: "Coming Soon!",
       description: "This feature is currently in development.",
     });
+  };
+
+  const handleFeatureClick = (title: string) => {
+    if (title === "Ocean Journal") {
+      setIsJournalOpen(true);
+    } else {
+      comingSoonToast();
+    }
   };
 
   const quickStats = [
@@ -76,6 +88,13 @@ const Dashboard = () => {
 
   const features = [
     {
+      title: "Ocean Journal",
+      description: "Express your thoughts with mood-based journaling",
+      icon: BookOpen,
+      color: "text-blue-400",
+      bgColor: "bg-blue-400/10"
+    },
+    {
       title: "Mood Tracker",
       description: "Track your emotional patterns and identify triggers",
       icon: Heart,
@@ -109,13 +128,6 @@ const Dashboard = () => {
       icon: TrendingUp,
       color: "text-green-400",
       bgColor: "bg-green-400/10"
-    },
-    {
-      title: "Habit Builder",
-      description: "Create and maintain healthy digital habits",
-      icon: Calendar,
-      color: "text-green-400",
-      bgColor: "bg-green-400/10"
     }
   ];
 
@@ -124,9 +136,9 @@ const Dashboard = () => {
       <div className="parallax-content">
         <Navbar isLoggedIn={true} onLogout={handleLogout} />
 
-        <div className="container mx-auto px-6 py-8">
+        <div className="container mx-auto px-6 py-6">
           {/* Welcome Section */}
-          <div className="mb-8">
+          <div className="mb-6">
             <h1 className={`text-3xl md:text-4xl font-bold ${theme === 'dark' ? 'text-black' : 'text-white'} mb-2`}>
               Welcome back to{" "}
               <span className="text-cyan-400 font-bold drop-shadow-lg">Mind</span>
@@ -138,18 +150,18 @@ const Dashboard = () => {
           </div>
 
           {/* Quick Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             {quickStats.map((stat, index) => (
               <Card key={index} className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_20px_rgba(139,92,246,0.5)]'} hover:scale-105 transform`}>
-                <CardContent className="p-6">
+                <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className={`text-sm ${theme === 'dark' ? 'text-cyan-400/80' : 'text-white'} mb-1`}>{stat.title}</p>
-                      <p className={`text-2xl font-bold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>{stat.value}</p>
-                      <p className={`text-sm ${theme === 'dark' ? 'text-cyan-400/70' : 'text-white'}`}>{stat.change} from last week</p>
+                      <p className={`text-sm ${theme === 'dark' ? 'text-black/70' : 'text-white'} mb-1`}>{stat.title}</p>
+                      <p className={`text-xl font-bold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>{stat.value}</p>
+                      <p className={`text-xs ${theme === 'dark' ? 'text-black/70' : 'text-white'}`}>{stat.change} from last week</p>
                     </div>
-                    <div className={`w-12 h-12 rounded-xl ${stat.gradient} flex items-center justify-center`}>
-                      <stat.icon className="w-6 h-6 text-white" />
+                    <div className={`w-10 h-10 rounded-lg ${stat.gradient} flex items-center justify-center`}>
+                      <stat.icon className="w-5 h-5 text-white" />
                     </div>
                   </div>
                 </CardContent>
@@ -157,37 +169,96 @@ const Dashboard = () => {
             ))}
           </div>
 
-
-
           {/* Weather, Ocean Facts, and Quick Actions - Stacked Vertically */}
-          <div className="space-y-6 mb-8">
-            {/* Weather, Ocean Facts, and Mini Games - Three Columns */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <OceanFactsCard />
-              <DashboardWeather />
-              <MiniGamesCard />
+          <div className="space-y-4 mb-6">
+            {/* Weather, Ocean Facts, and Mini Games - Three Columns with Perfect Mirroring */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="flex justify-center">
+                <div className="w-full max-w-sm h-full">
+                  <OceanFactsCard />
+                </div>
+              </div>
+              <div className="flex justify-center">
+                <div className="w-full max-w-sm h-full">
+                  <DashboardWeather />
+                </div>
+              </div>
+              <div className="flex justify-center">
+                <div className="w-full max-w-sm h-full">
+                  <MiniGamesCard />
+                </div>
+              </div>
             </div>
-            
+              
             {/* Quick Actions */}
-            <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_20px_rgba(139,92,246,0.5)]'} hover:scale-[1.02] transform p-6`}>
+            <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_20px_rgba(139,92,246,0.5)]'} hover:scale-[1.02] transform p-4`}>
               <CardContent className="p-0">
-                <h2 className={`text-xl font-semibold ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'} mb-4`}>Quick Actions</h2>
-                <div className="flex flex-wrap gap-3">
-                  <Button variant="tide" onClick={comingSoonToast} className="group">
-                    <Play className="w-4 h-4 group-hover:animate-pulse mr-2" />
-                    Start Meditation
+                <h2 className={`text-lg font-semibold ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'} mb-3`}>Quick Actions</h2>
+                <div className="flex flex-wrap gap-2">
+                  <JournalButton onClick={() => setIsJournalOpen(true)} />
+                  <Button
+                    onClick={comingSoonToast}
+                    className="btn-journal group relative overflow-hidden"
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <div className="relative flex items-center space-x-2">
+                      <Play className="w-4 h-4 text-black" />
+                      <span className="font-semibold text-black">Start Meditation</span>
+                    </div>
+                    
+                    {/* Floating particles */}
+                    <div className="absolute inset-0 pointer-events-none">
+                      <div className="absolute top-1/4 left-1/4 w-1 h-1 bg-white/60 rounded-full animate-ping"></div>
+                      <div className="absolute bottom-1/4 right-1/4 w-1 h-1 bg-white/40 rounded-full animate-ping" style={{ animationDelay: '1s' }}></div>
+                    </div>
                   </Button>
-                  <Button variant="tide" onClick={comingSoonToast}>
-                    <Heart className="w-4 h-4 mr-2" />
-                    Log Mood
+                  <Button
+                    onClick={comingSoonToast}
+                    className="btn-journal group relative overflow-hidden"
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <div className="relative flex items-center space-x-2">
+                      <Heart className="w-4 h-4 text-black" />
+                      <span className="font-semibold text-black">Log Mood</span>
+                    </div>
+                    
+                    {/* Floating particles */}
+                    <div className="absolute inset-0 pointer-events-none">
+                      <div className="absolute top-1/4 left-1/4 w-1 h-1 bg-white/60 rounded-full animate-ping"></div>
+                      <div className="absolute bottom-1/4 right-1/4 w-1 h-1 bg-white/40 rounded-full animate-ping" style={{ animationDelay: '1s' }}></div>
+                    </div>
                   </Button>
-                  <Button variant="tide" onClick={comingSoonToast}>
-                    <Timer className="w-4 h-4 mr-2" />
-                    Take a Break
+                  <Button
+                    onClick={comingSoonToast}
+                    className="btn-journal group relative overflow-hidden"
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <div className="relative flex items-center space-x-2">
+                      <Timer className="w-4 h-4 text-black" />
+                      <span className="font-semibold text-black">Take a Break</span>
+                    </div>
+                    
+                    {/* Floating particles */}
+                    <div className="absolute inset-0 pointer-events-none">
+                      <div className="absolute top-1/4 left-1/4 w-1 h-1 bg-white/60 rounded-full animate-ping"></div>
+                      <div className="absolute bottom-1/4 right-1/4 w-1 h-1 bg-white/40 rounded-full animate-ping" style={{ animationDelay: '1s' }}></div>
+                    </div>
                   </Button>
-                  <Button variant="tide" onClick={comingSoonToast}>
-                    <Settings className="w-4 h-4 mr-2" />
-                    Settings
+                  <Button
+                    onClick={comingSoonToast}
+                    className="btn-journal group relative overflow-hidden"
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <div className="relative flex items-center space-x-2">
+                      <Settings className="w-4 h-4 text-black" />
+                      <span className="font-semibold text-black">Settings</span>
+                    </div>
+                    
+                    {/* Floating particles */}
+                    <div className="absolute inset-0 pointer-events-none">
+                      <div className="absolute top-1/4 left-1/4 w-1 h-1 bg-white/60 rounded-full animate-ping"></div>
+                      <div className="absolute bottom-1/4 right-1/4 w-1 h-1 bg-white/40 rounded-full animate-ping" style={{ animationDelay: '1s' }}></div>
+                    </div>
                   </Button>
                 </div>
               </CardContent>
@@ -195,27 +266,27 @@ const Dashboard = () => {
           </div>
 
           {/* Feature Cards */}
-          <div className="mb-8">
-            <h2 className={`text-2xl font-semibold ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'} mb-6`}>Your Wellness Tools</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="mb-6">
+            <h2 className={`text-xl font-semibold ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'} mb-4`}>Your Wellness Tools</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {features.map((feature, index) => (
                 <Card 
                   key={index} 
                   className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_20px_rgba(139,92,246,0.5)]'} hover:scale-105 transform cursor-pointer group`}
-                  onClick={comingSoonToast}
+                  onClick={() => handleFeatureClick(feature.title)}
                 >
-                  <CardHeader className="pb-4">
+                  <CardHeader className="pb-3">
                     <div className="flex items-center space-x-3">
-                      <div className={`w-12 h-12 rounded-xl ${feature.bgColor} flex items-center justify-center group-hover:scale-110 transition-smooth`}>
-                        <feature.icon className={`w-6 h-6 ${feature.color}`} />
+                      <div className={`w-10 h-10 rounded-lg ${feature.bgColor} flex items-center justify-center group-hover:scale-110 transition-smooth`}>
+                        <feature.icon className={`w-5 h-5 ${feature.color}`} />
                       </div>
                       <div>
-                        <CardTitle className={`text-lg ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'}`}>{feature.title}</CardTitle>
+                        <CardTitle className={`text-base ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'}`}>{feature.title}</CardTitle>
                       </div>
                     </div>
                   </CardHeader>
                   <CardContent className="pt-0">
-                    <CardDescription className={`${theme === 'dark' ? 'text-black/80' : 'text-white'}`}>
+                    <CardDescription className={`${theme === 'dark' ? 'text-black/70' : 'text-white'}`}>
                       {feature.description}
                     </CardDescription>
                   </CardContent>
@@ -226,22 +297,40 @@ const Dashboard = () => {
 
           {/* Today's Inspiration */}
           <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_20px_rgba(139,92,246,0.5)]'} hover:scale-[1.02] transform`}>
-            <CardContent className="p-8 text-center">
-              <Waves className={`w-12 h-12 mx-auto mb-4 ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'} animate-pulse`} />
-              <h3 className={`text-xl font-semibold ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'} mb-2`}>
+            <CardContent className="p-6 text-center">
+              <Waves className={`w-10 h-10 mx-auto mb-3 ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'} animate-pulse`} />
+              <h3 className={`text-lg font-semibold ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'} mb-2`}>
                 Today's Mindful Moment
               </h3>
-              <p className={`text-lg ${theme === 'dark' ? 'text-black/80' : 'text-white'} italic max-w-2xl mx-auto`}>
+              <p className={`text-base ${theme === 'dark' ? 'text-black/70' : 'text-white'} italic max-w-2xl mx-auto`}>
                 "Like the ocean tides, our thoughts and emotions naturally ebb and flow. 
                 The key is learning to surf the waves rather than fighting against them."
               </p>
-              <Button variant="tide" className="mt-6" onClick={comingSoonToast}>
-                Explore More Insights
+              <Button
+                onClick={comingSoonToast}
+                className="btn-journal group relative overflow-hidden mt-4"
+              >
+                <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div className="relative flex items-center space-x-2">
+                  <span className="font-semibold text-black">Explore More Insights</span>
+                </div>
+                
+                {/* Floating particles */}
+                <div className="absolute inset-0 pointer-events-none">
+                  <div className="absolute top-1/4 left-1/4 w-1 h-1 bg-white/60 rounded-full animate-ping"></div>
+                  <div className="absolute bottom-1/4 right-1/4 w-1 h-1 bg-white/40 rounded-full animate-ping" style={{ animationDelay: '1s' }}></div>
+                </div>
               </Button>
             </CardContent>
           </Card>
         </div>
       </div>
+
+      {/* Journal Modal */}
+      <JournalModal 
+        isOpen={isJournalOpen} 
+        onClose={() => setIsJournalOpen(false)} 
+      />
     </div>
   );
 };

@@ -158,12 +158,12 @@ const JournalModal: React.FC<JournalModalProps> = ({ isOpen, onClose }) => {
       {/* Ocean Background */}
       <OceanBackground />
       
-      {/* Modal Container */}
-      <div className={`relative w-full h-full max-w-6xl max-h-[95vh] mx-4 rounded-3xl overflow-hidden shadow-2xl transition-all duration-500 ${
-        currentConfig 
-          ? currentConfig.background 
-          : 'bg-transparent'
-      }`}>
+             {/* Modal Container */}
+       <div className={`relative w-full h-full max-w-6xl max-h-[95vh] mx-4 rounded-3xl overflow-hidden shadow-2xl transition-all duration-500 ${
+         currentConfig 
+           ? currentConfig.background 
+           : theme === 'dark' ? 'bg-[#443a92]' : 'bg-[#242B69]'
+       }`}>
         
         {/* Header */}
         <div className="absolute top-0 left-0 right-0 z-10 p-6 flex items-center justify-between">

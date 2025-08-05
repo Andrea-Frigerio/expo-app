@@ -103,11 +103,11 @@ const MoodSelector: React.FC<MoodSelectorProps> = ({ onMoodSelect }) => {
                   {mood.emoji}
                 </div>
                 
-                <h3 className="text-lg font-bold mb-2 transition-colors text-black">
+                <h3 className="text-lg font-bold mb-2 transition-colors text-cyan-400">
                   {mood.title}
                 </h3>
                 
-                <p className="text-sm transition-colors text-black/70">
+                <p className="text-sm font-semibold transition-colors text-black">
                   {mood.description}
                 </p>
               </CardContent>

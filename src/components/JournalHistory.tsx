@@ -171,7 +171,7 @@ const JournalHistory: React.FC<JournalHistoryProps> = ({
       {selectedEntry && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
           <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full mx-4 max-h-[80vh] overflow-hidden">
-            <div className="p-6 border-b border-purple-200">
+            <div className="p-6 border-b border-gray-200">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <div className="text-3xl">{moodConfigs[selectedEntry.mood].emoji}</div>

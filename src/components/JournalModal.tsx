@@ -185,6 +185,23 @@ const JournalModal: React.FC<JournalModalProps> = ({ isOpen, onClose }) => {
                   <div className="absolute bottom-1/4 right-1/4 w-1 h-1 bg-white/40 rounded-full animate-ping" style={{ animationDelay: '1s' }}></div>
                 </div>
               </Button>
+            ) : currentView === 'history' ? (
+              <Button
+                onClick={handleBackToMain}
+                className="btn-journal group relative overflow-hidden"
+              >
+                <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div className="relative flex items-center space-x-2">
+                  <X className="w-4 h-4 text-black" />
+                  <span className="font-semibold text-black">Back</span>
+                </div>
+                
+                {/* Floating particles */}
+                <div className="absolute inset-0 pointer-events-none">
+                  <div className="absolute top-1/4 left-1/4 w-1 h-1 bg-white/60 rounded-full animate-ping"></div>
+                  <div className="absolute bottom-1/4 right-1/4 w-1 h-1 bg-white/40 rounded-full animate-ping" style={{ animationDelay: '1s' }}></div>
+                </div>
+              </Button>
             ) : (
               <Button
                 onClick={onClose}

@@ -46,7 +46,7 @@ const DashboardWeather: React.FC<DashboardWeatherProps> = ({ className = '' }) =
 
   if (isLoading) {
     return (
-      <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_20px_rgba(139,92,246,0.5)]'} hover:scale-[1.02] transform p-4 w-full h-full flex flex-col ${className}`}>
+      <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_30px_rgba(0,206,209,0.75)]' : 'hover:animate-glow-purple hover:shadow-[0_0_30px_rgba(139,92,246,0.75)]'} hover:scale-[1.02] transform p-4 w-full h-full flex flex-col ${className}`}>
         <CardContent className="p-0 flex flex-col h-full">
           <div className="flex items-center justify-center py-8 flex-1">
             <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-cyan-400"></div>
@@ -61,7 +61,7 @@ const DashboardWeather: React.FC<DashboardWeatherProps> = ({ className = '' }) =
 
   if (error || !weather) {
     return (
-      <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_20px_rgba(139,92,246,0.5)]'} hover:scale-[1.02] transform p-4 w-full h-full flex flex-col ${className}`}>
+      <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_30px_rgba(0,206,209,0.75)]' : 'hover:animate-glow-purple hover:shadow-[0_0_30px_rgba(139,92,246,0.75)]'} hover:scale-[1.02] transform p-4 w-full h-full flex flex-col ${className}`}>
         <CardContent className="p-0 flex flex-col h-full">
           {/* Compact Header */}
           <div className="flex items-center justify-between mb-3">
@@ -109,7 +109,7 @@ const DashboardWeather: React.FC<DashboardWeatherProps> = ({ className = '' }) =
   }
 
   return (
-    <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_20px_rgba(139,92,246,0.5)]'} hover:scale-[1.02] transform p-4 w-full h-full flex flex-col ${className}`}>
+    <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_30px_rgba(0,206,209,0.75)]' : 'hover:animate-glow-purple hover:shadow-[0_0_30px_rgba(139,92,246,0.75)]'} hover:scale-[1.02] transform p-4 w-full h-full flex flex-col ${className}`}>
       <CardContent className="p-0 flex flex-col h-full">
         {/* Compact Header */}
         <div className="flex items-center justify-between mb-3">

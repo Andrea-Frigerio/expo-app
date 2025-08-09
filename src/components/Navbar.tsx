@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger } from "@/components/ui/navigation-menu";
-import { Menu, X, Waves } from "lucide-react";
+import { Menu, X, Waves, Home } from "lucide-react";
 import MindTideLogo from "./MindTideLogo";
 import ThemeToggle from "./ThemeToggle";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -10,9 +10,10 @@ import { useTheme } from "@/contexts/ThemeContext";
 interface NavbarProps {
   isLoggedIn?: boolean;
   onLogout?: () => void;
+  currentPage?: 'home' | 'dashboard' | 'other';
 }
 
-const Navbar = ({ isLoggedIn = false, onLogout }: NavbarProps) => {
+const Navbar = ({ isLoggedIn = false, onLogout, currentPage = 'other' }: NavbarProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { theme } = useTheme();
 
@@ -24,10 +25,10 @@ const Navbar = ({ isLoggedIn = false, onLogout }: NavbarProps) => {
         <div className="flex items-center justify-between">
           {/* Logo */}
           <Link to="/" className="flex items-center space-x-3 group">
-            <div className="w-24 h-12 relative overflow-hidden rounded-xl group-hover:animate-wave">
+            <div className="w-36 h-18 relative overflow-hidden rounded-xl group-hover:animate-wave">
               <MindTideLogo 
-                width={48} 
-                height={48} 
+                width={72} 
+                height={72} 
                 className="object-contain"
               />
             </div>
@@ -41,11 +42,30 @@ const Navbar = ({ isLoggedIn = false, onLogout }: NavbarProps) => {
           <div className="hidden md:flex items-center space-x-4">
             {isLoggedIn ? (
               <>
-                <Link to="/dashboard">
-                  <Button variant="ghost" className="text-mindTurquoise hover:text-mindFuchsia transition-colors duration-300">
-                    Dashboard
-                  </Button>
-                </Link>
+                {currentPage === 'dashboard' ? (
+                  <Link to="/">
+                    <Button className="btn-journal group relative overflow-hidden">
+                      <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                      <div className="relative flex items-center space-x-2">
+                        <Home className={`w-5 h-5 group-hover:animate-pulse ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
+                        <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>Home</span>
+                        <Waves className={`w-4 h-4 opacity-70 ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
+                      </div>
+                      
+                      {/* Floating particles */}
+                      <div className="absolute inset-0 pointer-events-none">
+                        <div className="absolute top-1/4 left-1/4 w-1 h-1 bg-white/60 rounded-full animate-ping"></div>
+                        <div className="absolute bottom-1/4 right-1/4 w-1 h-1 bg-white/40 rounded-full animate-ping" style={{ animationDelay: '1s' }}></div>
+                      </div>
+                    </Button>
+                  </Link>
+                ) : (
+                  <Link to="/dashboard">
+                    <Button variant="tide">
+                      Dashboard
+                    </Button>
+                  </Link>
+                )}
                 <Button
                   variant="outline"
                   onClick={onLogout}
@@ -93,11 +113,30 @@ const Navbar = ({ isLoggedIn = false, onLogout }: NavbarProps) => {
             <div className="flex flex-col space-y-3">
               {isLoggedIn ? (
                 <>
-                  <Link to="/dashboard" onClick={() => setIsMenuOpen(false)}>
-                    <Button variant="ghost" className="w-full justify-start text-mindTurquoise hover:text-mindFuchsia transition-colors duration-300">
-                      Dashboard
-                    </Button>
-                  </Link>
+                  {currentPage === 'dashboard' ? (
+                    <Link to="/" onClick={() => setIsMenuOpen(false)}>
+                      <Button className="btn-journal group relative overflow-hidden w-full justify-start">
+                        <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        <div className="relative flex items-center space-x-2">
+                          <Home className={`w-5 h-5 group-hover:animate-pulse ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
+                          <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>Home</span>
+                          <Waves className={`w-4 h-4 opacity-70 ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
+                        </div>
+                        
+                        {/* Floating particles */}
+                        <div className="absolute inset-0 pointer-events-none">
+                          <div className="absolute top-1/4 left-1/4 w-1 h-1 bg-white/60 rounded-full animate-ping"></div>
+                          <div className="absolute bottom-1/4 right-1/4 w-1 h-1 bg-white/40 rounded-full animate-ping" style={{ animationDelay: '1s' }}></div>
+                        </div>
+                      </Button>
+                    </Link>
+                  ) : (
+                    <Link to="/dashboard" onClick={() => setIsMenuOpen(false)}>
+                      <Button variant="tide" className="w-full justify-start">
+                        Dashboard
+                      </Button>
+                    </Link>
+                  )}
                   <Button
                     variant="outline"
                     onClick={() => {

@@ -134,7 +134,7 @@ const Dashboard = () => {
   return (
     <div className="min-h-screen relative">
       <div className="parallax-content">
-        <Navbar isLoggedIn={true} onLogout={handleLogout} />
+        <Navbar isLoggedIn={true} onLogout={handleLogout} currentPage="dashboard" />
 
         <div className="container mx-auto px-6 py-6">
           {/* Welcome Section */}
@@ -152,7 +152,7 @@ const Dashboard = () => {
           {/* Quick Stats */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             {quickStats.map((stat, index) => (
-              <Card key={index} className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_20px_rgba(139,92,246,0.5)]'} hover:scale-105 transform`}>
+              <Card key={index} className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_30px_rgba(139,92,246,0.75)]'} hover:scale-105 transform`}>
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div>
@@ -191,7 +191,7 @@ const Dashboard = () => {
             </div>
               
             {/* Quick Actions */}
-            <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_20px_rgba(139,92,246,0.5)]'} hover:scale-[1.02] transform p-4`}>
+            <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_30px_rgba(139,92,246,0.75)]'} hover:scale-[1.02] transform p-4`}>
               <CardContent className="p-0">
                 <h2 className={`text-lg font-semibold ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'} mb-3`}>Quick Actions</h2>
                 <div className="flex flex-wrap gap-2">
@@ -202,8 +202,8 @@ const Dashboard = () => {
                   >
                     <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                     <div className="relative flex items-center space-x-2">
-                      <Play className="w-4 h-4 text-black" />
-                      <span className="font-semibold text-black">Start Meditation</span>
+                      <Play className={`w-4 h-4 ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
+                      <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>Start Meditation</span>
                     </div>
                     
                     {/* Floating particles */}
@@ -218,8 +218,8 @@ const Dashboard = () => {
                   >
                     <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                     <div className="relative flex items-center space-x-2">
-                      <Heart className="w-4 h-4 text-black" />
-                      <span className="font-semibold text-black">Log Mood</span>
+                      <Heart className={`w-4 h-4 ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
+                      <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>Log Mood</span>
                     </div>
                     
                     {/* Floating particles */}
@@ -234,8 +234,8 @@ const Dashboard = () => {
                   >
                     <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                     <div className="relative flex items-center space-x-2">
-                      <Timer className="w-4 h-4 text-black" />
-                      <span className="font-semibold text-black">Take a Break</span>
+                      <Timer className={`w-4 h-4 ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
+                      <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>Take a Break</span>
                     </div>
                     
                     {/* Floating particles */}
@@ -250,8 +250,8 @@ const Dashboard = () => {
                   >
                     <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                     <div className="relative flex items-center space-x-2">
-                      <Settings className="w-4 h-4 text-black" />
-                      <span className="font-semibold text-black">Settings</span>
+                      <Settings className={`w-4 h-4 ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
+                      <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>Settings</span>
                     </div>
                     
                     {/* Floating particles */}
@@ -272,7 +272,7 @@ const Dashboard = () => {
               {features.map((feature, index) => (
                 <Card 
                   key={index} 
-                  className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_20px_rgba(139,92,246,0.5)]'} hover:scale-105 transform cursor-pointer group`}
+                  className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_30px_rgba(139,92,246,0.75)]'} hover:scale-105 transform cursor-pointer group`}
                   onClick={() => handleFeatureClick(feature.title)}
                 >
                   <CardHeader className="pb-3">
@@ -296,7 +296,7 @@ const Dashboard = () => {
           </div>
 
           {/* Today's Inspiration */}
-          <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_20px_rgba(139,92,246,0.5)]'} hover:scale-[1.02] transform`}>
+          <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_30px_rgba(139,92,246,0.75)]'} hover:scale-[1.02] transform`}>
             <CardContent className="p-6 text-center">
               <Waves className={`w-10 h-10 mx-auto mb-3 ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'} animate-pulse`} />
               <h3 className={`text-lg font-semibold ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'} mb-2`}>
@@ -312,7 +312,7 @@ const Dashboard = () => {
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 <div className="relative flex items-center space-x-2">
-                  <span className="font-semibold text-black">Explore More Insights</span>
+                  <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>Explore More Insights</span>
                 </div>
                 
                 {/* Floating particles */}

@@ -64,12 +64,11 @@ const UIEnhancements = () => {
         {/* Header */}
         <motion.div variants={itemVariants} className="text-center mb-12">
           <h1 className="text-4xl font-bold mb-4">
-            <span className="text-mindTurquoise">Ocean</span>
-            <span className="text-mindViolet"> UI/UX</span>
-            <span className="text-mindFuchsia"> Enhancements</span>
+            <span className="text-cyan-400">Design</span>
+            <span className="text-purple-400"> Gallery</span>
           </h1>
-          <p className="text-white text-lg max-w-2xl mx-auto">
-            Experience the smooth animations, micro-interactions, and ocean-themed design elements
+          <p className="text-white/90 text-lg max-w-2xl mx-auto">
+            Dive deep into MindTide's interactive design system - explore animations, micro-interactions, and the complete ocean-themed aesthetic
           </p>
         </motion.div>
 
@@ -82,7 +81,7 @@ const UIEnhancements = () => {
             disabled={isLoading}
           >
             <ArrowLeft size={16} />
-            <span className="whitespace-nowrap">Back to Home</span>
+            <span className="whitespace-nowrap">Back to MindTide</span>
           </AnimatedButton>
         </motion.div>
 

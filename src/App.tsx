@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import OceanBackground from "./components/OceanBackground";
+import AnimatedBackground from "./components/AnimatedBackground";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import LoadingScreen from "./components/LoadingScreen";
 import ClickRipple from "./components/ClickRipple";
@@ -33,6 +34,9 @@ const App = () => (
         
         {/* 🌊 Beautiful Ocean Background */}
         <OceanBackground />
+        
+        {/* 🌊 Animated Background Particles */}
+        <AnimatedBackground />
         
         <BrowserRouter>
           <Suspense fallback={<LoadingScreen />}>

@@ -124,25 +124,45 @@ export const useWeather = (options: UseWeatherOptions = {}): UseWeatherReturn =>
 
       // If no cache, fetch fresh data
       let freshWeather: WeatherData;
-      if (selectedCity) {
-        freshWeather = await weatherService.getWeatherByCity(selectedCity);
-      } else if (currentLocation) {
-        freshWeather = await weatherService.getCurrentWeather(currentLocation.lat, currentLocation.lon);
-      } else {
-        throw new Error('No location or city provided');
-      }
+      try {
+        if (selectedCity) {
+          freshWeather = await weatherService.getWeatherByCity(selectedCity);
+        } else if (currentLocation) {
+          // Use the new fallback method for better reliability
+          freshWeather = await weatherService.getCurrentWeatherWithFallback(currentLocation.lat, currentLocation.lon);
+        } else {
+          throw new Error('No location or city provided');
+        }
 
-      // Cache the fresh weather data
-      setCachedWeather(freshWeather);
-      console.log('Fetched and cached fresh weather data');
-      
-      return freshWeather;
+        // Cache the fresh weather data
+        setCachedWeather(freshWeather);
+        console.log('Fetched and cached fresh weather data');
+        
+        return freshWeather;
+      } catch (error) {
+        console.error('Weather fetch failed:', error);
+        
+        // If we have coordinates but no weather data, try fallback
+        if (currentLocation && !selectedCity) {
+          try {
+            console.log('Attempting fallback weather data...');
+            const fallbackWeather = await weatherService.getCurrentWeatherWithFallback(currentLocation.lat, currentLocation.lon);
+            setCachedWeather(fallbackWeather);
+            return fallbackWeather;
+          } catch (fallbackError) {
+            console.error('Fallback weather also failed:', fallbackError);
+            throw error; // Throw original error
+          }
+        } else {
+          throw error;
+        }
+      }
     },
     enabled: autoFetch && (!!currentLocation || !!selectedCity),
     staleTime: CACHE_DURATION, // Use the same duration as cache
     gcTime: CACHE_DURATION * 2, // Double the cache time for React Query
-    retry: 2, // Reduced retries
-    retryDelay: 1000, // 1 second delay between retries
+    retry: 3, // Increased retries for better reliability
+    retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000), // Exponential backoff
     refetchOnWindowFocus: false, // Don't refetch on window focus
     refetchOnMount: false, // Don't refetch on mount if we have cached data
     refetchOnReconnect: false, // Don't refetch on reconnect

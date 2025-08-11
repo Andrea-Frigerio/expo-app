@@ -1,7 +1,10 @@
 import React, { useEffect } from "react";
+import { useTheme } from "@/contexts/ThemeContext";
 import "./clickRipple.css";
 
 const ClickRipple: React.FC = () => {
+  const { theme } = useTheme();
+
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
       for (let i = 0; i < 4; i++) {
@@ -23,6 +26,13 @@ const ClickRipple: React.FC = () => {
         // Stagger animation delay
         bubble.style.animationDelay = `${i * 0.05}s`;
 
+        // Add theme class for CSS styling
+        if (theme === 'dark') {
+          bubble.classList.add('bubble-dark');
+        } else {
+          bubble.classList.add('bubble-light');
+        }
+
         document.body.appendChild(bubble);
 
         bubble.addEventListener("animationend", () => {
@@ -35,7 +45,7 @@ const ClickRipple: React.FC = () => {
     return () => {
       document.removeEventListener("click", handleClick);
     };
-  }, []);
+  }, [theme]);
 
   return null;
 };

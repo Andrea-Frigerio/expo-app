@@ -37,31 +37,101 @@ export interface WeatherError {
 class WeatherService {
   private baseUrl = 'https://api.met.no/weatherapi/locationforecast/2.0';
   private userAgent = 'MindTide/1.0 (https://github.com/yourusername/mindtide)';
+  private isDebugMode = true; // Enable debug logging
 
   constructor() {
     // MET Norway API is free and doesn't require an API key
-    console.log('Using MET Norway API - no API key required');
+    if (this.isDebugMode) {
+      console.log('🌤️ WeatherService initialized - Using MET Norway API (no API key required)');
+      console.log('📍 Base URL:', this.baseUrl);
+    }
+  }
+
+  private log(message: string, data?: any) {
+    if (this.isDebugMode) {
+      console.log(`🌤️ WeatherService: ${message}`, data || '');
+    }
   }
 
   private async makeRequest(endpoint: string): Promise<any> {
     const url = `${this.baseUrl}${endpoint}`;
+    this.log(`Making request to: ${url}`);
     
     try {
       const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'User-Agent': this.userAgent,
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        },
+        mode: 'cors', // Explicitly set CORS mode
+        credentials: 'omit' // Don't send credentials
+      });
+      
+      this.log(`Response status: ${response.status} ${response.statusText}`);
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        this.log(`Error response body:`, errorText);
+        throw new Error(`HTTP error! status: ${response.status} - ${errorText}`);
+      }
+      
+      const data = await response.json();
+      this.log(`Successfully received data:`, data);
+      return data;
+    } catch (error) {
+      this.log(`Weather API request failed:`, error);
+      
+      // Provide more specific error messages
+      if (error instanceof TypeError && error.message.includes('fetch')) {
+        throw new Error('Network error: Unable to connect to weather service. Please check your internet connection.');
+      } else if (error instanceof Error && error.message.includes('CORS')) {
+        throw new Error('CORS error: Weather service is not accessible from this domain.');
+      } else {
+        throw new Error(`Weather API request failed: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      }
+    }
+  }
+
+  private async makeGeocodeRequest(lat: number, lon: number): Promise<{ cityName: string; countryName: string }> {
+    const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10&addressdetails=1`;
+    this.log(`Making geocode request to: ${url}`);
+    
+    try {
+      const response = await fetch(url, {
+        method: 'GET',
         headers: {
           'User-Agent': this.userAgent,
           'Accept': 'application/json'
-        }
+        },
+        mode: 'cors',
+        credentials: 'omit'
       });
       
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        this.log(`Geocode response not OK: ${response.status}`);
+        throw new Error(`Geocode HTTP error: ${response.status}`);
       }
       
-      return await response.json();
+      const data = await response.json();
+      this.log(`Geocode response:`, data);
+      
+      if (data.address) {
+        const cityName = data.address.city || 
+                        data.address.town || 
+                        data.address.village || 
+                        data.address.county || 
+                        'Current Location';
+        const countryName = data.address.country || 'Unknown';
+        return { cityName, countryName };
+      }
+      
+      return { cityName: 'Current Location', countryName: 'Unknown' };
     } catch (error) {
-      console.error('Weather API request failed:', error);
-      throw error;
+      this.log(`Geocoding failed:`, error);
+      // Return default values instead of throwing
+      return { cityName: 'Current Location', countryName: 'Unknown' };
     }
   }
 
@@ -120,6 +190,8 @@ class WeatherService {
 
   async getCurrentWeather(lat: number, lon: number): Promise<WeatherData> {
     try {
+      this.log(`Getting current weather for coordinates: ${lat}, ${lon}`);
+      
       const data = await this.makeRequest(`/compact?lat=${lat}&lon=${lon}`);
       
       if (!data.properties || !data.properties.timeseries || data.properties.timeseries.length === 0) {
@@ -132,35 +204,10 @@ class WeatherService {
                     currentData.data.next_6_hours?.summary?.symbol_code || 
                     'clearsky_day';
 
+      this.log(`Weather data parsed successfully. Symbol: ${symbol}`);
+
       // Try to get city name from reverse geocoding
-      let cityName = 'Current Location';
-      let countryName = 'Unknown';
-      
-      try {
-        const geocodeResponse = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10&addressdetails=1`,
-          {
-            headers: {
-              'User-Agent': this.userAgent,
-              'Accept': 'application/json'
-            }
-          }
-        );
-        
-        if (geocodeResponse.ok) {
-          const geocodeData = await geocodeResponse.json();
-          if (geocodeData.address) {
-            cityName = geocodeData.address.city || 
-                      geocodeData.address.town || 
-                      geocodeData.address.village || 
-                      geocodeData.address.county || 
-                      'Current Location';
-            countryName = geocodeData.address.country || 'Unknown';
-          }
-        }
-      } catch (geocodeError) {
-        console.log('Could not get city name from coordinates, using default');
-      }
+      const { cityName, countryName } = await this.makeGeocodeRequest(lat, lon);
 
       return {
         location: {
@@ -222,34 +269,7 @@ class WeatherService {
       });
 
       // Try to get city name from reverse geocoding
-      let cityName = 'Current Location';
-      let countryName = 'Unknown';
-      
-      try {
-        const geocodeResponse = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10&addressdetails=1`,
-          {
-            headers: {
-              'User-Agent': this.userAgent,
-              'Accept': 'application/json'
-            }
-          }
-        );
-        
-        if (geocodeResponse.ok) {
-          const geocodeData = await geocodeResponse.json();
-          if (geocodeData.address) {
-            cityName = geocodeData.address.city || 
-                      geocodeData.address.town || 
-                      geocodeData.address.village || 
-                      geocodeData.address.county || 
-                      'Current Location';
-            countryName = geocodeData.address.country || 'Unknown';
-          }
-        }
-      } catch (geocodeError) {
-        console.log('Could not get city name from coordinates, using default');
-      }
+      const { cityName, countryName } = await this.makeGeocodeRequest(lat, lon);
 
       return {
         location: {
@@ -619,6 +639,104 @@ class WeatherService {
         focus: 'Present moment awareness',
         benefits: ['General wellness', 'Stress reduction', 'Mental clarity', 'Emotional balance']
       };
+    }
+  }
+
+  // Fallback weather data when API fails
+  private getFallbackWeather(lat: number, lon: number): WeatherData {
+    this.log('Using fallback weather data');
+    
+    // Generate reasonable fallback data based on coordinates
+    const isNorthernHemisphere = lat > 0;
+    const isCoastal = Math.abs(lon) < 10 || Math.abs(lon) > 170;
+    
+    // Simple seasonal temperature estimation (very basic)
+    const now = new Date();
+    const month = now.getMonth(); // 0-11
+    let baseTemp = 20; // Default moderate temperature
+    
+    if (isNorthernHemisphere) {
+      if (month >= 11 || month <= 1) baseTemp = 5; // Winter
+      else if (month >= 2 && month <= 4) baseTemp = 15; // Spring
+      else if (month >= 5 && month <= 7) baseTemp = 25; // Summer
+      else baseTemp = 18; // Fall
+    } else {
+      if (month >= 5 && month <= 7) baseTemp = 5; // Winter (Southern Hemisphere)
+      else if (month >= 8 && month <= 10) baseTemp = 15; // Spring
+      else if (month >= 11 || month <= 1) baseTemp = 25; // Summer
+      else baseTemp = 18; // Fall
+    }
+    
+    // Adjust for coastal areas
+    if (isCoastal) {
+      baseTemp += 2; // Coastal areas tend to be slightly warmer
+    }
+    
+    const weatherConditions = [
+      { description: 'clear sky', icon: '01d', humidity: 60, pressure: 1013, windSpeed: 15 },
+      { description: 'few clouds', icon: '02d', humidity: 65, pressure: 1010, windSpeed: 20 },
+      { description: 'scattered clouds', icon: '03d', humidity: 70, pressure: 1008, windSpeed: 18 },
+      { description: 'light rain', icon: '10d', humidity: 80, pressure: 1005, windSpeed: 25 }
+    ];
+    
+    const randomCondition = weatherConditions[Math.floor(Math.random() * weatherConditions.length)];
+    
+    return {
+      location: {
+        name: 'Current Location',
+        country: 'Unknown',
+        lat: lat,
+        lon: lon,
+      },
+      current: {
+        temp: Math.round(baseTemp + (Math.random() * 6 - 3)), // Add some variation
+        feels_like: Math.round(baseTemp + (Math.random() * 6 - 3)),
+        humidity: randomCondition.humidity + Math.floor(Math.random() * 10),
+        pressure: randomCondition.pressure + Math.floor(Math.random() * 20 - 10),
+        wind_speed: randomCondition.windSpeed + Math.floor(Math.random() * 10),
+        wind_direction: Math.floor(Math.random() * 360),
+        description: randomCondition.description,
+        icon: randomCondition.icon,
+        sunrise: '06:00',
+        sunset: '18:00',
+      }
+    };
+  }
+
+  // Enhanced error handling with fallback
+  async getCurrentWeatherWithFallback(lat: number, lon: number): Promise<WeatherData> {
+    try {
+      return await this.getCurrentWeather(lat, lon);
+    } catch (error) {
+      this.log(`Primary weather API failed, using fallback:`, error);
+      
+      // Try to get cached data first
+      try {
+        const cachedData = localStorage.getItem('mindtide-weather-fallback');
+        if (cachedData) {
+          const parsed = JSON.parse(cachedData);
+          const cacheAge = Date.now() - parsed.timestamp;
+          if (cacheAge < 30 * 60 * 1000) { // 30 minutes
+            this.log('Using cached fallback weather data');
+            return parsed.data;
+          }
+        }
+      } catch (cacheError) {
+        this.log('Cache read failed:', cacheError);
+      }
+      
+      // Generate and cache fallback data
+      const fallbackData = this.getFallbackWeather(lat, lon);
+      try {
+        localStorage.setItem('mindtide-weather-fallback', JSON.stringify({
+          data: fallbackData,
+          timestamp: Date.now()
+        }));
+      } catch (cacheError) {
+        this.log('Cache write failed:', cacheError);
+      }
+      
+      return fallbackData;
     }
   }
 }

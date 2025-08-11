@@ -19,6 +19,7 @@ export const WeatherWidget: React.FC<WeatherWidgetProps> = ({
 }) => {
   const [searchCity, setSearchCity] = useState('');
   const [isSearching, setIsSearching] = useState(false);
+  const [debugMode, setDebugMode] = useState(false);
   
   const { 
     weather, 
@@ -81,12 +82,36 @@ export const WeatherWidget: React.FC<WeatherWidgetProps> = ({
       <Card className={`bg-white/10 backdrop-blur-md border-white/20 ${className}`}>
         <CardContent className="p-6">
           <div className="text-center text-red-200">
-            <p className="text-sm">Unable to load weather data</p>
+            <p className="text-sm font-medium mb-2">Unable to load weather data</p>
+            <p className="text-xs text-red-300 mb-4">{error}</p>
+            
+            {/* Debug Mode Toggle */}
+            <div className="mb-4">
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => setDebugMode(!debugMode)}
+                className="border-white/20 text-white hover:bg-white/10 mb-2"
+              >
+                {debugMode ? 'Hide' : 'Show'} Debug Info
+              </Button>
+              
+              {debugMode && (
+                <div className="text-left text-xs bg-black/20 p-3 rounded border border-white/10">
+                  <p><strong>Error:</strong> {error}</p>
+                  <p><strong>User Agent:</strong> {navigator.userAgent}</p>
+                  <p><strong>Platform:</strong> {navigator.platform}</p>
+                  <p><strong>Online:</strong> {navigator.onLine ? 'Yes' : 'No'}</p>
+                  <p><strong>Geolocation:</strong> {navigator.geolocation ? 'Supported' : 'Not Supported'}</p>
+                </div>
+              )}
+            </div>
+            
             <Button 
               variant="outline" 
               size="sm" 
               onClick={() => refetch()}
-              className="mt-2 border-white/20 text-white hover:bg-white/10"
+              className="border-white/20 text-white hover:bg-white/10"
             >
               <RefreshCw className="w-4 h-4 mr-2" />
               Retry

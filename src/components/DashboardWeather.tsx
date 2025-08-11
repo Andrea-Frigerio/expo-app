@@ -15,6 +15,7 @@ const DashboardWeather: React.FC<DashboardWeatherProps> = ({ className = '' }) =
   const { weather, isLoading, error, getWeatherByCity } = useWeather({ autoFetch: true });
   const { theme } = useTheme();
   const [showCitySearch, setShowCitySearch] = useState(false);
+  const [showDebug, setShowDebug] = useState(false);
 
   // Memoize weather icon to prevent unnecessary re-renders
   const weatherIcon = useMemo(() => {
@@ -69,14 +70,25 @@ const DashboardWeather: React.FC<DashboardWeatherProps> = ({ className = '' }) =
               <MapPin className="w-4 h-4 text-cyan-400" />
               Weather
             </h2>
-            <Button 
-              variant="ghost" 
-              size="sm"
-              onClick={() => setShowCitySearch(!showCitySearch)}
-              className="text-white/70 hover:text-white p-1"
-            >
-              <MapPin className="w-3 h-3 text-cyan-400" />
-            </Button>
+            <div className="flex gap-1">
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={() => setShowDebug(!showDebug)}
+                className="text-white/70 hover:text-white p-1 text-xs"
+                title="Debug Info"
+              >
+                🐛
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={() => setShowCitySearch(!showCitySearch)}
+                className="text-white/70 hover:text-white p-1"
+              >
+                <MapPin className="w-3 h-3 text-cyan-400" />
+              </Button>
+            </div>
           </div>
           
           <div className="space-y-3 flex-1 flex flex-col">
@@ -85,6 +97,21 @@ const DashboardWeather: React.FC<DashboardWeatherProps> = ({ className = '' }) =
                 <p className={`text-sm ${theme === 'dark' ? 'text-black/70' : 'text-white/70'} mb-3`}>
                   Weather data unavailable
                 </p>
+                
+                {/* Debug Information */}
+                {showDebug && (
+                  <div className="mb-4 p-3 bg-black/20 rounded border border-white/10 text-left">
+                    <h4 className={`text-xs font-medium ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'} mb-2`}>Debug Info:</h4>
+                    <div className="text-xs space-y-1">
+                      <p><strong>Platform:</strong> {navigator.platform}</p>
+                      <p><strong>User Agent:</strong> {navigator.userAgent.substring(0, 50)}...</p>
+                      <p><strong>Online:</strong> {navigator.onLine ? 'Yes' : 'No'}</p>
+                      <p><strong>Geolocation:</strong> {navigator.geolocation ? 'Supported' : 'Not Supported'}</p>
+                      <p><strong>Error:</strong> {error || 'Unknown error'}</p>
+                    </div>
+                  </div>
+                )}
+                
                 <Button 
                   variant="outline" 
                   size="sm"

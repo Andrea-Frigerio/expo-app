@@ -19,8 +19,7 @@ const MindTideLogo: React.FC<MindTideLogoProps> = ({
         height: height,
         borderRadius: '16px',
         boxShadow: '0 0 20px rgba(147, 51, 234, 0.6), 0 0 40px rgba(147, 51, 234, 0.3)',
-        filter: 'drop-shadow(0 0 10px rgba(147, 51, 234, 0.4))',
-        marginLeft: '0.6cm'
+        filter: 'drop-shadow(0 0 10px rgba(147, 51, 234, 0.4))'
       }}
     >
       <img 

@@ -8,6 +8,7 @@ import MindTideLogo from '@/components/MindTideLogo';
 import SoundManager from '@/components/SoundManager';
 import ThemeToggle from '@/components/ThemeToggle';
 import { useTheme } from '@/contexts/ThemeContext';
+import HorizontalCardCarousel from '@/components/HorizontalCardCarousel';
 
 const Index = () => {
   const { theme } = useTheme();
@@ -66,15 +67,15 @@ const Index = () => {
       <section className="relative min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center justify-center text-center max-w-4xl mx-auto">
           {/* Title Section */}
-          <h1 className="text-5xl md:text-7xl font-bold text-white tracking-tight mb-6">
+          <h1 className="text-5xl md:text-7xl font-bold text-white tracking-tight mb-6 animate-wave">
             <span className="text-cyan-400 font-bold drop-shadow-lg">Mind</span>
             <span className="text-purple-400 font-bold drop-shadow-lg">Tide</span>
           </h1>
-          <p className="text-xl md:text-2xl text-white/90 leading-relaxed mb-8">
+          <p className="text-xl md:text-2xl text-white/90 leading-relaxed mb-8 animate-wave-delayed">
             Ride the waves of your mind. Find your calm.
           </p>
           {/* MindTide Logo - Perfectly centered underneath title */}
-          <div className="flex items-center justify-center mb-12">
+          <div className="flex items-center justify-center mb-12 animate-wave">
             <div className="w-48 h-48 md:w-60 md:h-60 relative animate-float">
               <MindTideLogo
                 width={240}
@@ -84,7 +85,7 @@ const Index = () => {
             </div>
           </div>
           {/* Get Started Button - Centered below logo */}
-          <div className="flex items-center justify-center">
+          <div className="flex items-center justify-center animate-wave-delayed">
             <Button
               onClick={scrollToFeatures}
               size="lg"
@@ -109,133 +110,8 @@ const Index = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {/* Daily Aphorism Card */}
-            <Card className="bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 hover:animate-glow-purple hover:shadow-[0_0_30px_rgba(139,92,246,0.75)] hover:scale-105 transform">
-              <CardHeader>
-                <div className="flex items-center space-x-2">
-                  <Quote className="h-5 w-5 text-cyan-300" />
-                  <CardTitle className="text-white">Daily Aphorism</CardTitle>
-                </div>
-                <CardDescription className="text-white/70">
-                  Wisdom for your daily journey
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-white/80 italic">
-                  "The ocean is a mighty harmonist." — William Wordsworth
-                </p>
-                <Badge className="mt-3 bg-purple-600/20 text-purple-300 border-purple-500/30">
-                  Today's Reflection
-                </Badge>
-              </CardContent>
-            </Card>
-
-            {/* Tide Tracker Card */}
-            <Card className="bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 hover:animate-glow-purple hover:shadow-[0_0_30px_rgba(139,92,246,0.75)] hover:scale-105 transform">
-              <CardHeader>
-                <div className="flex items-center space-x-2">
-                  <Waves className="h-5 w-5 text-cyan-300" />
-                  <CardTitle className="text-white">Tide Tracker</CardTitle>
-                </div>
-                <CardDescription className="text-white/70">
-                  Track your mindfulness streak
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="text-center">
-                  <div className="text-3xl font-bold text-white mb-2">7</div>
-                  <p className="text-white/80">Days of calm</p>
-                  <Badge className="mt-3 bg-cyan-600/20 text-cyan-300 border-cyan-500/30">
-                    Current Streak
-                  </Badge>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Calm Compass Card */}
-            <Card className="bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 hover:animate-glow-purple hover:shadow-[0_0_30px_rgba(139,92,246,0.75)] hover:scale-105 transform">
-              <CardHeader>
-                <div className="flex items-center space-x-2">
-                  <Compass className="h-5 w-5 text-cyan-300" />
-                  <CardTitle className="text-white">Calm Compass</CardTitle>
-                </div>
-                <CardDescription className="text-white/70">
-                  Navigate your emotional landscape
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="text-center">
-                  <div className="text-3xl font-bold text-white mb-2">🌊</div>
-                  <p className="text-white/80">Feeling: Serene</p>
-                  <Badge className="mt-3 bg-fuchsia-600/20 text-fuchsia-300 border-fuchsia-500/30">
-                    Mood Tracker
-                  </Badge>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Micro Journal Card */}
-            <Card className="bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 hover:animate-glow-purple hover:shadow-[0_0_30px_rgba(139,92,246,0.75)] hover:scale-105 transform">
-              <CardHeader>
-                <div className="flex items-center space-x-2">
-                  <BookOpen className="h-5 w-5 text-cyan-300" />
-                  <CardTitle className="text-white">Micro Journal</CardTitle>
-                </div>
-                <CardDescription className="text-white/70">
-                  Capture moments of clarity
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-white/80">
-                  "Today I found peace in the rhythm of the waves..."
-                </p>
-                <Badge className="mt-3 bg-violet-600/20 text-violet-300 border-violet-500/30">
-                  Quick Entry
-                </Badge>
-              </CardContent>
-            </Card>
-
-            {/* Mini Game Card */}
-            <Card className="bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 hover:animate-glow-purple hover:shadow-[0_0_30px_rgba(139,92,246,0.75)] hover:scale-105 transform">
-              <CardHeader>
-                <div className="flex items-center space-x-2">
-                  <Gamepad2 className="h-5 w-5 text-cyan-300" />
-                  <CardTitle className="text-white">Ocean Games</CardTitle>
-                </div>
-                <CardDescription className="text-white/70">
-                  Relaxing mini-games for mindfulness
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="text-center">
-                  <div className="text-3xl font-bold text-white mb-2">🎮</div>
-                  <p className="text-white/80">Bubble Pop</p>
-                  <Badge className="mt-3 bg-teal-600/20 text-teal-300 border-teal-500/30">
-                    Available
-                  </Badge>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Coming Soon Card */}
-            <Card className="bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 hover:animate-glow-purple hover:shadow-[0_0_30px_rgba(139,92,246,0.75)] hover:scale-105 transform">
-              <CardHeader>
-                <CardTitle className="text-white">More Features</CardTitle>
-                <CardDescription className="text-white/70">
-                  New tools coming soon
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-white/80">
-                  We're constantly adding new ways to help you find your calm.
-                </p>
-                <Badge className="mt-3 bg-white/20 text-white/80 border-white/30">
-                  Coming Soon
-                </Badge>
-              </CardContent>
-            </Card>
-          </div>
+          {/* Horizontal Card Carousel */}
+          <HorizontalCardCarousel />
         </div>
       </section>
 

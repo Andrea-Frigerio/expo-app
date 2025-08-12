@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Quote, Waves, Compass, BookOpen, Gamepad2, Sparkles, Brain, Heart, Sun, Moon, Star, Zap } from 'lucide-react';
@@ -21,7 +21,6 @@ interface CardData {
 
 const HorizontalCardCarousel: React.FC = () => {
   const { theme } = useTheme();
-  const [isHovered, setIsHovered] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
   const animationRef = useRef<number>();
   const translateX = useRef(0);
@@ -148,7 +147,7 @@ const HorizontalCardCarousel: React.FC = () => {
             </div>
           </div>
           <div className="text-center mt-3">
-            <div className="flex justify-center space-x-2">
+            <div className="flex items-center space-x-2">
               <div className="w-2 h-2 bg-green-400 rounded-full animate-ping"></div>
               <span className="text-white/70 text-xs">Mood: Stable</span>
             </div>
@@ -233,11 +232,11 @@ const HorizontalCardCarousel: React.FC = () => {
             </div>
           </div>
           <div className="space-y-3">
-            <div className="flex justify-between items-center text-white/70">
+            <div className="flex justify-between items-center text-white/80">
               <span className="text-sm">High Score</span>
               <span className="text-sm font-medium">2,847</span>
             </div>
-            <div className="flex justify-between items-center text-white/70">
+            <div className="flex justify-between items-center text-white/80">
               <span className="text-sm">Games Played</span>
               <span className="text-sm font-medium">23</span>
             </div>
@@ -308,46 +307,27 @@ const HorizontalCardCarousel: React.FC = () => {
   ];
 
   const animateCarousel = () => {
-    if (!trackRef.current || isDragging.current) return; // Only pause on actual dragging
-    
+    if (!trackRef.current || isDragging.current) return;
+
     // Smooth horizontal movement - always scrolling
     translateX.current -= 0.8; // Slower, more elegant movement
-    
-    // Calculate total width of all cards including margins
+
+    // Calculate total width of one full set of cards including margins
     const cardWidth = 550; // Updated card width for consistent sizing
     const cardMargin = 32; // 2rem = 32px
     const totalCardWidth = cardWidth + cardMargin;
-    const totalCardsWidth = cards.length * totalCardWidth;
-    
-    // Reset position when all cards have moved through
-    if (translateX.current <= -totalCardsWidth) {
-      translateX.current = 0;
+    const singleSetWidth = cards.length * totalCardWidth;
+
+    // Seamless loop: when one full set has scrolled, shift forward by one set width
+    if (translateX.current <= -singleSetWidth) {
+      translateX.current += singleSetWidth;
     }
-    
+
     // Apply transform for smooth animation
     trackRef.current.style.transform = `translateX(${translateX.current}px)`;
-    
+
     // Always continue the animation
     animationRef.current = requestAnimationFrame(animateCarousel);
-  };
-
-  // Handle card hover - pause animation
-  const handleCardHover = () => {
-    setIsHovered(true);
-    // Pause the animation by canceling the current frame
-    if (animationRef.current) {
-      cancelAnimationFrame(animationRef.current);
-      animationRef.current = undefined;
-    }
-  };
-
-  // Handle card leave - resume animation
-  const handleCardLeave = () => {
-    setIsHovered(false);
-    // Resume animation immediately if not dragging
-    if (!isDragging.current && !animationRef.current) {
-      animationRef.current = requestAnimationFrame(animateCarousel);
-    }
   };
 
   // Touch event handlers for mobile
@@ -355,7 +335,7 @@ const HorizontalCardCarousel: React.FC = () => {
     touchStartX.current = e.touches[0].clientX;
     touchStartTranslateX.current = translateX.current;
     isDragging.current = true;
-    
+
     // Pause auto-animation during touch
     if (animationRef.current) {
       cancelAnimationFrame(animationRef.current);
@@ -365,13 +345,13 @@ const HorizontalCardCarousel: React.FC = () => {
 
   const handleTouchMove = (e: React.TouchEvent) => {
     if (!isDragging.current) return;
-    
+
     const touchX = e.touches[0].clientX;
     const deltaX = touchX - touchStartX.current;
-    
+
     // Move cards with touch
     translateX.current = touchStartTranslateX.current + deltaX;
-    
+
     if (trackRef.current) {
       trackRef.current.style.transform = `translateX(${translateX.current}px)`;
     }
@@ -379,7 +359,7 @@ const HorizontalCardCarousel: React.FC = () => {
 
   const handleTouchEnd = () => {
     isDragging.current = false;
-    
+
     // Resume auto-animation immediately after touch ends
     if (!animationRef.current) {
       animationRef.current = requestAnimationFrame(animateCarousel);
@@ -391,51 +371,45 @@ const HorizontalCardCarousel: React.FC = () => {
     if (!animationRef.current) {
       animationRef.current = requestAnimationFrame(animateCarousel);
     }
-    
+
     // Safety mechanism: ensure animation is always running
     const safetyInterval = setInterval(() => {
       if (!animationRef.current && !isDragging.current) {
         animationRef.current = requestAnimationFrame(animateCarousel);
       }
     }, 1000); // Check every second
-    
+
     return () => {
       if (animationRef.current) {
         cancelAnimationFrame(animationRef.current);
       }
       clearInterval(safetyInterval);
     };
-  }, []); // Remove isHovered dependency to prevent restart issues
+  }, []);
 
   // Duplicate cards for seamless infinite loop
   const duplicatedCards = [...cards, ...cards, ...cards];
 
   return (
-    <div 
+    <div
       ref={containerRef}
       className="carousel-container"
     >
-      <div 
+      <div
         ref={trackRef}
         className="carousel-track"
-        style={{
-          transform: 'translateX(0px)',
-          transition: 'transform 0.1s ease-out'
-        }}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
         {duplicatedCards.map((card, index) => {
           return (
-            <div 
+            <div
               key={`${card.id}-${index}`}
-              className="carousel-card transition-all duration-700 w-[550px]"
-              onMouseEnter={handleCardHover}
-              onMouseLeave={handleCardLeave}
+              className="carousel-card transition-all duration-300 ease-out w-[550px]"
             >
-              <Card 
-                className="backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-700 transform cursor-pointer overflow-hidden h-[500px] flex flex-col hover:scale-105 hover:shadow-[0_0_30px_rgba(139,92,246,0.4)] dark:hover:shadow-[0_0_30px_rgba(0,206,209,0.4)]"
+              <Card
+                className="backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ease-out transform cursor-pointer overflow-hidden h-[500px] flex flex-col hover:scale-105 hover:shadow-[0_0_30px_rgba(139,92,246,0.4)] dark:hover:shadow-[0_0_30px_rgba(0,206,209,0.4)]"
                 style={{ background: card.background }}
               >
                 {/* Card Background Pattern */}
@@ -443,15 +417,15 @@ const HorizontalCardCarousel: React.FC = () => {
                   <div className="absolute top-0 right-0 w-32 h-32 rounded-full bg-gradient-to-br from-white to-transparent transform translate-x-16 -translate-y-16"></div>
                   <div className="absolute bottom-0 left-0 w-24 h-24 rounded-full bg-gradient-to-tr from-white to-transparent transform -translate-x-12 translate-y-12"></div>
                 </div>
-                
+
                 <CardHeader className="pb-6 relative z-10 flex-shrink-0">
                   <div className="flex items-center space-x-6">
-                    <div 
+                    <div
                       className="p-4 rounded-xl shadow-lg"
                       style={{ background: card.iconBg }}
                     >
-                      {React.cloneElement(card.icon as React.ReactElement, { 
-                        className: "h-8 w-8 text-white" 
+                      {React.cloneElement(card.icon as React.ReactElement, {
+                        className: "h-8 w-8 text-white"
                       })}
                     </div>
                     <div>
@@ -477,7 +451,7 @@ const HorizontalCardCarousel: React.FC = () => {
           );
         })}
       </div>
-      
+
       {/* Mobile touch indicator */}
       <div className="md:hidden text-center mt-4">
         <p className="text-white/60 text-sm">Swipe to explore more features</p>

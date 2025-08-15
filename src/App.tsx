@@ -15,9 +15,12 @@ const Index = lazy(() => import("./pages/Index"));
 const Landing = lazy(() => import("./pages/Landing"));
 const Auth = lazy(() => import("./pages/Auth"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
+const MeditationTool = lazy(() => import("./components/MeditationTool"));
 const TestOcean = lazy(() => import("./pages/TestOcean"));
 const UIEnhancements = lazy(() => import("./pages/UIEnhancements"));
 const WeatherDemo = lazy(() => import("./pages/WeatherDemo"));
+const BreathingDemo = lazy(() => import("./pages/BreathingDemo"));
+const BreathingFillDemo = lazy(() => import("./pages/BreathingFillDemo"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
@@ -45,9 +48,12 @@ const App = () => (
               <Route path="/landing" element={<Landing />} />
               <Route path="/auth" element={<Auth />} />
               <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/meditation" element={<MeditationTool />} />
               <Route path="/test-ocean" element={<TestOcean />} />
               <Route path="/ui-enhancements" element={<UIEnhancements />} />
               <Route path="/weather-demo" element={<WeatherDemo />} />
+              <Route path="/breathing-demo" element={<BreathingDemo />} />
+              <Route path="/breathing-fill-demo" element={<BreathingFillDemo />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

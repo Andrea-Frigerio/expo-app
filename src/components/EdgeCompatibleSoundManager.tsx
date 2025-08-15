@@ -1,12 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Volume2, VolumeX, AlertCircle, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useTheme } from '@/contexts/ThemeContext';
 
 interface EdgeCompatibleSoundManagerProps {
   className?: string;
 }
 
 const EdgeCompatibleSoundManager: React.FC<EdgeCompatibleSoundManagerProps> = ({ className }) => {
+  const { theme } = useTheme();
   const [isSoundEnabled, setIsSoundEnabled] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -116,14 +118,34 @@ const EdgeCompatibleSoundManager: React.FC<EdgeCompatibleSoundManagerProps> = ({
     }
   };
 
-  // Stop all sounds
+  // Stop all sounds with smooth volume fade-out
   const stopAllSounds = () => {
     console.log('Stopping all sounds...');
     
     if (wavesAudioRef.current) {
-      wavesAudioRef.current.pause();
-      wavesAudioRef.current.currentTime = 0;
-      console.log('Waves stopped');
+      // Smooth volume fade-out before stopping
+      const currentVolume = wavesAudioRef.current.volume;
+      const fadeOutDuration = 1000; // 1 second fade-out
+      const steps = 20;
+      const volumeStep = currentVolume / steps;
+      const stepDuration = fadeOutDuration / steps;
+      
+      let currentStep = 0;
+      const fadeOutInterval = setInterval(() => {
+        if (wavesAudioRef.current && currentStep < steps) {
+          currentStep++;
+          wavesAudioRef.current.volume = Math.max(currentVolume - (currentStep * volumeStep), 0);
+        } else {
+          clearInterval(fadeOutInterval);
+          // Stop after fade-out
+          if (wavesAudioRef.current) {
+            wavesAudioRef.current.pause();
+            wavesAudioRef.current.currentTime = 0;
+            wavesAudioRef.current.volume = 0.5; // Reset to default volume
+            console.log('Waves stopped with fade-out');
+          }
+        }
+      }, stepDuration);
     }
     
     if (seagull1AudioRef.current) {
@@ -146,7 +168,7 @@ const EdgeCompatibleSoundManager: React.FC<EdgeCompatibleSoundManagerProps> = ({
     }
   };
 
-  // Toggle sound on/off with Edge-specific retry logic
+  // Toggle sound on/off with immediate start and smooth volume fade-in
   const toggleSound = async () => {
     console.log('Sound button clicked!');
     
@@ -158,69 +180,54 @@ const EdgeCompatibleSoundManager: React.FC<EdgeCompatibleSoundManagerProps> = ({
       setShowInstructions(false);
     } else {
       console.log('Starting sounds...');
-      setIsLoading(true);
+      setIsLoading(false); // No loading state needed
       setError(null);
       setShowInstructions(false);
       
       try {
-        // Initialize audio elements
+        // Initialize audio elements if not already done
         initializeAudio();
         
-        // Wait longer for Edge to load audio
-        await new Promise(resolve => setTimeout(resolve, 1500));
-        
-        // Try to start waves with Edge-specific retry logic
-        console.log('Starting ocean waves...');
+        // Start waves immediately with volume fade-in
         if (wavesAudioRef.current) {
-          let wavesStarted = false;
+          console.log('Starting ocean waves immediately...');
           
-          // First attempt
+          // Set initial volume to 0 for smooth fade-in
+          wavesAudioRef.current.volume = 0;
+          
+          // Start playing immediately
           try {
-            // Edge-specific: Ensure audio is ready
-            if (wavesAudioRef.current.readyState < 2) {
-              await new Promise(resolve => {
-                wavesAudioRef.current!.addEventListener('canplay', resolve, { once: true });
-              });
-            }
+            await wavesAudioRef.current.play();
+            console.log('Ocean waves started immediately!');
             
-            const playPromise = wavesAudioRef.current.play();
-            if (playPromise !== undefined) {
-              await playPromise;
-              console.log('Ocean waves started successfully on first attempt!');
-              wavesStarted = true;
-            }
-          } catch (playError) {
-            console.error('First attempt failed:', playError);
-            
-            // Second attempt with different approach for Edge
-            if (playError.name === 'NotAllowedError') {
-              console.log('Trying second attempt for Edge...');
-              await new Promise(resolve => setTimeout(resolve, 1000));
-              
-              try {
-                // Try with user gesture simulation
-                wavesAudioRef.current.currentTime = 0;
-                const playPromise = wavesAudioRef.current.play();
-                if (playPromise !== undefined) {
-                  await playPromise;
-                  console.log('Ocean waves started successfully on second attempt!');
-                  wavesStarted = true;
-                }
-              } catch (secondError) {
-                console.error('Second attempt failed:', secondError);
-                throw secondError;
+            // Smooth volume fade-in after 1 second
+            setTimeout(() => {
+              if (wavesAudioRef.current && isSoundEnabled) {
+                const fadeInDuration = 2000; // 2 seconds fade-in
+                const targetVolume = 0.5;
+                const steps = 20;
+                const volumeStep = targetVolume / steps;
+                const stepDuration = fadeInDuration / steps;
+                
+                let currentStep = 0;
+                const fadeInInterval = setInterval(() => {
+                  if (wavesAudioRef.current && currentStep < steps) {
+                    currentStep++;
+                    wavesAudioRef.current.volume = Math.min(currentStep * volumeStep, targetVolume);
+                  } else {
+                    clearInterval(fadeInInterval);
+                  }
+                }, stepDuration);
               }
-            } else {
-              throw playError;
-            }
-          }
-          
-          if (!wavesStarted) {
-            throw new Error('Failed to start waves after multiple attempts');
+            }, 1000);
+            
+          } catch (playError) {
+            console.error('Failed to start waves:', playError);
+            throw playError;
           }
         }
         
-        // Play initial seagull call
+        // Play initial seagull call immediately
         console.log('Playing initial seagull call...');
         await playRandomSeagull();
         
@@ -246,8 +253,6 @@ const EdgeCompatibleSoundManager: React.FC<EdgeCompatibleSoundManagerProps> = ({
         }
         
         setIsSoundEnabled(false);
-      } finally {
-        setIsLoading(false);
       }
     }
   };
@@ -263,18 +268,23 @@ const EdgeCompatibleSoundManager: React.FC<EdgeCompatibleSoundManagerProps> = ({
     <div className="flex flex-col items-center gap-2">
       <Button
         variant="tide"
-        size="sm"
+        size="default"
         onClick={toggleSound}
         disabled={isLoading}
-        className={`${className} transition-all duration-300 hover:scale-105`}
+        className={`${className} transition-all duration-300 hover:scale-105 px-4 py-2 h-auto`}
       >
-        {isLoading ? (
-          <div className="w-4 h-4 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin" />
-        ) : isSoundEnabled ? (
-          <Volume2 className="w-4 h-4 text-cyan-400" />
-        ) : (
-          <VolumeX className="w-4 h-4 text-gray-400" />
-        )}
+        <div className="flex items-center space-x-2">
+          {isLoading ? (
+            <div className="w-4 h-4 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin" />
+          ) : isSoundEnabled ? (
+            <Volume2 className="w-4 h-4 text-cyan-400" />
+          ) : (
+            <VolumeX className="w-4 h-4 text-gray-400" />
+          )}
+          <span className={`text-sm font-medium ${isSoundEnabled ? (theme === 'dark' ? 'text-black' : 'text-white') : (theme === 'dark' ? 'text-black/70' : 'text-white/70')}`}>
+            Ocean Sounds
+          </span>
+        </div>
       </Button>
       
       {error && (

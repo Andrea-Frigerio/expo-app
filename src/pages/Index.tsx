@@ -5,7 +5,6 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { ChevronDown, Waves, Compass, BookOpen, Gamepad2, Quote, Palette, Sparkles, BarChart3 } from 'lucide-react';
 import MindTideLogo from '@/components/MindTideLogo';
-import SoundManager from '@/components/SoundManager';
 import ThemeToggle from '@/components/ThemeToggle';
 import { useTheme } from '@/contexts/ThemeContext';
 import HorizontalCardCarousel from '@/components/HorizontalCardCarousel';
@@ -48,7 +47,6 @@ const Index = () => {
                   <div className="absolute bottom-1/4 right-1/4 w-1 h-1 bg-white/40 rounded-full animate-ping" style={{ animationDelay: '1s' }}></div>
                 </div>
               </Button>
-              <SoundManager className="ml-2" />
               <ThemeToggle size="sm" />
               <Button 
                 variant="tide" 

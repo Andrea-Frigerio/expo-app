@@ -21,6 +21,7 @@ import OceanFactsCard from "@/components/OceanFactsCard";
 import MiniGamesCard from "@/components/MiniGamesCard";
 import JournalButton from "@/components/JournalButton";
 import JournalModal from "@/components/JournalModal";
+import QuickMicroMeditation from "@/components/QuickMicroMeditation";
 
 import { useNavigate } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
@@ -31,6 +32,7 @@ const Dashboard = () => {
   const { toast } = useToast();
   const { theme } = useTheme();
   const [isJournalOpen, setIsJournalOpen] = useState(false);
+  const [isMicroMeditationOpen, setIsMicroMeditationOpen] = useState(false);
 
   const handleLogout = () => {
     toast({
@@ -139,14 +141,36 @@ const Dashboard = () => {
         <div className="container mx-auto px-6 py-6">
           {/* Welcome Section */}
           <div className="mb-6">
-            <h1 className={`text-3xl md:text-4xl font-bold ${theme === 'dark' ? 'text-black' : 'text-white'} mb-2`}>
-              Welcome back to{" "}
-              <span className="text-cyan-400 font-bold drop-shadow-lg">Mind</span>
-              <span className="text-purple-400 font-bold drop-shadow-lg">Tide</span>
-            </h1>
-            <p className={`text-lg ${theme === 'dark' ? 'text-black/90' : 'text-white'}`}>
-              How are you feeling today? Let's continue your wellness journey.
-            </p>
+            <div className="flex justify-between items-start mb-4">
+              <div>
+                <h1 className={`text-3xl md:text-4xl font-bold ${theme === 'dark' ? 'text-black' : 'text-white'} mb-2`}>
+                  Welcome back to{" "}
+                  <span className="text-cyan-400 font-bold drop-shadow-lg">Mind</span>
+                  <span className="text-purple-400 font-bold drop-shadow-lg">Tide</span>
+                </h1>
+                <p className={`text-lg ${theme === 'dark' ? 'text-black/90' : 'text-white'}`}>
+                  How are you feeling today? Let's continue your wellness journey.
+                </p>
+              </div>
+              
+              {/* Quick Micro-Meditation Button */}
+              <Button
+                onClick={() => setIsMicroMeditationOpen(true)}
+                className="btn-journal group relative overflow-hidden"
+              >
+                <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div className="relative flex items-center space-x-2">
+                  <Timer className={`w-4 h-4 ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
+                  <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>60s Reset</span>
+                </div>
+                
+                {/* Floating particles */}
+                <div className="absolute inset-0 pointer-events-none">
+                  <div className="absolute top-1/4 left-1/4 w-1 h-1 bg-white/60 rounded-full animate-ping"></div>
+                  <div className="absolute bottom-1/4 right-1/4 w-1 h-1 bg-white/40 rounded-full animate-ping" style={{ animationDelay: '1s' }}></div>
+                </div>
+              </Button>
+            </div>
           </div>
 
           {/* Quick Stats */}
@@ -197,7 +221,7 @@ const Dashboard = () => {
                 <div className="flex flex-wrap gap-2">
                   <JournalButton onClick={() => setIsJournalOpen(true)} />
                   <Button
-                    onClick={comingSoonToast}
+                    onClick={() => navigate('/meditation')}
                     className="btn-journal group relative overflow-hidden"
                   >
                     <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
@@ -325,6 +349,12 @@ const Dashboard = () => {
           </Card>
         </div>
       </div>
+
+      {/* Quick Micro-Meditation Modal */}
+      <QuickMicroMeditation
+        isOpen={isMicroMeditationOpen}
+        onClose={() => setIsMicroMeditationOpen(false)}
+      />
 
       {/* Journal Modal */}
       <JournalModal 

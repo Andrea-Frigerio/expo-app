@@ -14,117 +14,299 @@ const EdgeCompatibleSoundManager: React.FC<EdgeCompatibleSoundManagerProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [showInstructions, setShowInstructions] = useState(false);
   
-  // Audio elements
-  const wavesAudioRef = useRef<HTMLAudioElement | null>(null);
-  const seagull1AudioRef = useRef<HTMLAudioElement | null>(null);
-  const seagull2AudioRef = useRef<HTMLAudioElement | null>(null);
-  const seagullIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  // Audio elements - Oceansounds.mp3 is independent of mute state
+  const oceansoundsAudioRef = useRef<HTMLAudioElement | null>(null);
 
-  // Initialize audio elements with Edge-specific optimizations
-  const initializeAudio = () => {
-    console.log('Initializing audio elements for Edge...');
+  // Initialize audio elements with enhanced error handling
+  const initializeAudio = async () => {
+    console.log('🎵 Initializing Oceansounds.mp3 audio...');
     
     try {
-      // Create waves audio with Edge-specific settings
-      if (!wavesAudioRef.current) {
-        wavesAudioRef.current = new Audio('/sounds/waves.mp3');
-        wavesAudioRef.current.loop = true;
-        wavesAudioRef.current.volume = 0.5;
-        wavesAudioRef.current.preload = 'auto';
-        
-        // Edge-specific optimizations
-        wavesAudioRef.current.muted = false;
-        wavesAudioRef.current.autoplay = false;
-        
-        // Add event listeners for debugging
-        wavesAudioRef.current.addEventListener('loadstart', () => console.log('Waves: loadstart'));
-        wavesAudioRef.current.addEventListener('canplay', () => console.log('Waves: canplay'));
-        wavesAudioRef.current.addEventListener('error', (e) => {
-          console.error('Waves error:', e);
-          setError('Failed to load waves audio');
-        });
-        wavesAudioRef.current.addEventListener('playing', () => console.log('Waves: playing'));
-        wavesAudioRef.current.addEventListener('pause', () => console.log('Waves: paused'));
+      // Check if audio context is available
+      try {
+        const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+        console.log('✅ Audio context created successfully');
+        audioContext.close(); // Close it immediately as we don't need it
+      } catch (audioContextError) {
+        console.warn('⚠️ Audio context not available:', audioContextError);
       }
       
-      // Create seagull1 audio
-      if (!seagull1AudioRef.current) {
-        seagull1AudioRef.current = new Audio('/sounds/seagull1.mp3');
-        seagull1AudioRef.current.volume = 0.6;
-        seagull1AudioRef.current.preload = 'auto';
-        seagull1AudioRef.current.muted = false;
-        seagull1AudioRef.current.autoplay = false;
+      // Create Oceansounds audio with enhanced settings
+      if (!oceansoundsAudioRef.current) {
+        console.log('🔊 Creating new Oceansounds.mp3 audio element...');
         
-        seagull1AudioRef.current.addEventListener('loadstart', () => console.log('Seagull1: loadstart'));
-        seagull1AudioRef.current.addEventListener('canplay', () => console.log('Seagull1: canplay'));
-        seagull1AudioRef.current.addEventListener('error', (e) => {
-          console.error('Seagull1 error:', e);
-          setError('Failed to load seagull audio');
+        // Test file accessibility first
+        console.log('🔍 Testing Oceansounds.mp3 file accessibility...');
+        try {
+          const response = await fetch('/sounds/Oceansounds.mp3');
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+          }
+          console.log('✅ Oceansounds.mp3 file exists and is accessible');
+          console.log('✅ File size:', response.headers.get('content-length'), 'bytes');
+        } catch (fetchError) {
+          console.error('❌ Oceansounds.mp3 file not accessible:', fetchError);
+          throw new Error(`File not accessible: ${fetchError.message}`);
+        }
+        
+        // Create audio element
+        oceansoundsAudioRef.current = new Audio('/sounds/Oceansounds.mp3');
+        
+        // Set properties
+        oceansoundsAudioRef.current.loop = true;
+        oceansoundsAudioRef.current.volume = 0.7;
+        oceansoundsAudioRef.current.preload = 'auto';
+        oceansoundsAudioRef.current.muted = false;
+        oceansoundsAudioRef.current.autoplay = false;
+        
+        // CRITICAL: Mark this audio element as protected from mute systems
+        (oceansoundsAudioRef.current as any).__mindtide_protected = true;
+        (oceansoundsAudioRef.current as any).__mindtide_oceansounds = true;
+        
+        console.log('🔊 Oceansounds.mp3 audio element created with settings:', {
+          src: oceansoundsAudioRef.current.src,
+          loop: oceansoundsAudioRef.current.loop,
+          volume: oceansoundsAudioRef.current.volume,
+          preload: oceansoundsAudioRef.current.preload,
+          muted: oceansoundsAudioRef.current.muted,
+          autoplay: oceansoundsAudioRef.current.autoplay
         });
-        seagull1AudioRef.current.addEventListener('playing', () => console.log('Seagull1: playing'));
+        
+        // Add comprehensive event listeners
+        oceansoundsAudioRef.current.addEventListener('loadstart', () => {
+          console.log('🔄 Oceansounds: loadstart event fired');
+        });
+        
+        oceansoundsAudioRef.current.addEventListener('durationchange', () => {
+          console.log('⏱️ Oceansounds: durationchange event fired');
+          console.log('⏱️ Duration:', oceansoundsAudioRef.current?.duration);
+        });
+        
+        oceansoundsAudioRef.current.addEventListener('loadedmetadata', () => {
+          console.log('📊 Oceansounds: loadedmetadata event fired');
+          console.log('📊 Metadata loaded:', {
+            duration: oceansoundsAudioRef.current?.duration
+          });
+        });
+        
+        oceansoundsAudioRef.current.addEventListener('loadeddata', () => {
+          console.log('📦 Oceansounds: loadeddata event fired');
+        });
+        
+        oceansoundsAudioRef.current.addEventListener('canplay', () => {
+          console.log('🎯 Oceansounds: canplay event fired');
+        });
+        
+        oceansoundsAudioRef.current.addEventListener('canplaythrough', () => {
+          console.log('✅ Oceansounds: canplaythrough event fired');
+        });
+        
+        oceansoundsAudioRef.current.addEventListener('error', (e) => {
+          console.error('❌ Oceansounds error event fired:', e);
+          console.error('❌ Oceansounds error details:', {
+            error: oceansoundsAudioRef.current?.error,
+            networkState: oceansoundsAudioRef.current?.networkState,
+            readyState: oceansoundsAudioRef.current?.readyState,
+            src: oceansoundsAudioRef.current?.src
+          });
+          
+          if (oceansoundsAudioRef.current?.error) {
+            const error = oceansoundsAudioRef.current.error;
+            let errorMessage = 'Unknown audio error';
+            
+            switch (error.code) {
+              case MediaError.MEDIA_ERR_ABORTED:
+                errorMessage = 'Audio playback aborted';
+                break;
+              case MediaError.MEDIA_ERR_NETWORK:
+                errorMessage = 'Network error loading audio';
+                break;
+              case MediaError.MEDIA_ERR_DECODE:
+                errorMessage = 'Audio decoding error';
+                break;
+              case MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED:
+                errorMessage = 'Audio format not supported';
+                break;
+            }
+            
+            setError(`Audio error: ${errorMessage}`);
+          } else {
+            setError('Failed to load Oceansounds audio');
+          }
+        });
+        
+        oceansoundsAudioRef.current.addEventListener('playing', () => {
+          console.log('🎵 Oceansounds: playing event fired');
+        });
+        
+        oceansoundsAudioRef.current.addEventListener('pause', () => {
+          console.log('⏸️ Oceansounds: pause event fired');
+        });
+        
+        oceansoundsAudioRef.current.addEventListener('ended', () => {
+          console.log('🔚 Oceansounds: ended event fired');
+        });
+        
+        // Wait for audio to be ready
+        console.log('⏳ Waiting for audio to be ready...');
+        await new Promise<void>((resolve, reject) => {
+          const timeout = setTimeout(() => {
+            reject(new Error('Audio initialization timeout'));
+          }, 10000); // 10 second timeout
+          
+          const checkReady = () => {
+            if (oceansoundsAudioRef.current && oceansoundsAudioRef.current.readyState >= 2) {
+              clearTimeout(timeout);
+              resolve();
+            } else if (oceansoundsAudioRef.current) {
+              oceansoundsAudioRef.current.addEventListener('canplay', () => {
+                clearTimeout(timeout);
+                resolve();
+              }, { once: true });
+            }
+          };
+          
+          checkReady();
+        });
+        
+        console.log('✅ Oceansounds.mp3 audio initialized successfully');
+        
+      } else {
+        console.log('🔊 Oceansounds.mp3 audio element already exists');
       }
       
-      // Create seagull2 audio
-      if (!seagull2AudioRef.current) {
-        seagull2AudioRef.current = new Audio('/sounds/seagull2.mp3');
-        seagull2AudioRef.current.volume = 0.6;
-        seagull2AudioRef.current.preload = 'auto';
-        seagull2AudioRef.current.muted = false;
-        seagull2AudioRef.current.autoplay = false;
-        
-        seagull2AudioRef.current.addEventListener('loadstart', () => console.log('Seagull2: loadstart'));
-        seagull2AudioRef.current.addEventListener('canplay', () => console.log('Seagull2: canplay'));
-        seagull2AudioRef.current.addEventListener('error', (e) => {
-          console.error('Seagull2 error:', e);
-          setError('Failed to load seagull audio');
-        });
-        seagull2AudioRef.current.addEventListener('playing', () => console.log('Seagull2: playing'));
-      }
     } catch (error) {
-      console.error('Error initializing audio:', error);
-      setError('Failed to initialize audio');
+      console.error('❌ Error initializing audio:', error);
+      setError(`Failed to initialize audio: ${error.message}`);
+      throw error;
     }
   };
 
-  // Play random seagull call with Edge-specific handling
-  const playRandomSeagull = async () => {
-    if (!seagull1AudioRef.current || !seagull2AudioRef.current) return;
+
+
+  // Protection mechanism to ensure Oceansounds.mp3 is never muted
+  useEffect(() => {
+    if (isSoundEnabled && oceansoundsAudioRef.current) {
+      // Set up continuous protection against mute systems
+      const protectionInterval = setInterval(() => {
+        if (oceansoundsAudioRef.current) {
+          // CRITICAL: Ensure Oceansounds.mp3 is NEVER muted or volume reduced
+          if (oceansoundsAudioRef.current.muted) {
+            console.log('🛡️ Protection: Unmuting Oceansounds.mp3');
+            oceansoundsAudioRef.current.muted = false;
+          }
+          
+          if (oceansoundsAudioRef.current.volume < 0.1) {
+            console.log('🛡️ Protection: Restoring Oceansounds.mp3 volume');
+            oceansoundsAudioRef.current.volume = 0.7;
+          }
+          
+          // Ensure it's playing if it should be
+          if (oceansoundsAudioRef.current.paused && isSoundEnabled) {
+            console.log('🛡️ Protection: Resuming Oceansounds.mp3 playback');
+            oceansoundsAudioRef.current.play().catch(e => {
+              console.log('🛡️ Protection: Resume failed, will retry:', e.message);
+            });
+          }
+        }
+      }, 200); // Check every 200ms
+      
+      return () => clearInterval(protectionInterval);
+    }
+  }, [isSoundEnabled]);
+
+  // Play Oceansounds.mp3 with enhanced error handling
+  const playOceansounds = async () => {
+    console.log('🎵 Attempting to play Oceansounds.mp3...');
+    
+    if (!oceansoundsAudioRef.current) {
+      console.error('❌ Oceansounds audio ref is null, cannot play');
+      setError('Oceansounds audio not initialized');
+      return;
+    }
+    
+    console.log('🔊 Oceansounds audio ref status:', {
+      src: oceansoundsAudioRef.current.src,
+      readyState: oceansoundsAudioRef.current.readyState,
+      networkState: oceansoundsAudioRef.current.networkState,
+      paused: oceansoundsAudioRef.current.paused,
+      muted: oceansoundsAudioRef.current.muted,
+      volume: oceansoundsAudioRef.current.volume,
+      duration: oceansoundsAudioRef.current.duration,
+      currentTime: oceansoundsAudioRef.current.currentTime
+    });
     
     try {
-      // Randomly choose between seagull1 and seagull2
-      const seagullAudio = Math.random() < 0.5 ? seagull1AudioRef.current : seagull2AudioRef.current;
+      // CRITICAL: Ensure Oceansounds.mp3 is NEVER muted - Rule 3
+      oceansoundsAudioRef.current.muted = false;
       
       // Reset to beginning and play
-      seagullAudio.currentTime = 0;
+      oceansoundsAudioRef.current.currentTime = 0;
+      console.log('🔄 Reset Oceansounds.mp3 to beginning');
       
-      // Edge-specific: Ensure audio is ready
-      if (seagullAudio.readyState < 2) {
-        await new Promise(resolve => {
-          seagullAudio.addEventListener('canplay', resolve, { once: true });
+      // Ensure audio is ready
+      if (oceansoundsAudioRef.current.readyState < 2) {
+        console.log('⏳ Waiting for Oceansounds.mp3 to be ready...');
+        await new Promise<void>((resolve, reject) => {
+          const timeout = setTimeout(() => {
+            reject(new Error('Audio ready timeout'));
+          }, 5000);
+          
+          oceansoundsAudioRef.current.addEventListener('canplay', () => {
+            clearTimeout(timeout);
+            resolve();
+          }, { once: true });
+          
+          oceansoundsAudioRef.current.addEventListener('error', (e) => {
+            clearTimeout(timeout);
+            reject(new Error('Audio error while waiting'));
+          }, { once: true });
         });
+        console.log('✅ Oceansounds.mp3 is now ready to play');
       }
       
-      const playPromise = seagullAudio.play();
+      console.log('🎵 Attempting to play Oceansounds.mp3...');
+      
+      // CRITICAL: Bypass global mute system by using original play method
+      // This ensures Oceansounds.mp3 always plays regardless of mute state
+      let playPromise;
+      if ((window as any).__mindtide_audio_play_overridden && (window as any).__mindtide_original_play) {
+        console.log('🔓 Bypassing global mute system for Oceansounds.mp3');
+        playPromise = (window as any).__mindtide_original_play.call(oceansoundsAudioRef.current);
+      } else {
+        console.log('🎵 Using standard play method for Oceansounds.mp3');
+        playPromise = oceansoundsAudioRef.current.play();
+      }
+      
       if (playPromise !== undefined) {
         await playPromise;
-        console.log('Seagull audio played successfully');
+        console.log('✅ Oceansounds.mp3 played successfully');
       }
     } catch (error) {
-      console.log('Seagull audio play error:', error);
+      console.error('❌ Oceansounds.mp3 play error:', error);
+      console.error('❌ Error details:', {
+        name: error.name,
+        message: error.message,
+        stack: error.stack
+      });
+      
       if (error.name === 'NotAllowedError') {
-        setError('Edge blocked audio. Try clicking again or check Edge settings.');
+        setError('Browser blocked audio. Try clicking again or check browser settings.');
         setShowInstructions(true);
+      } else {
+        setError(`Failed to play Oceansounds.mp3: ${error.message}`);
       }
+      throw error;
     }
   };
 
-  // Stop all sounds with smooth volume fade-out
+  // Stop Oceansounds.mp3 with smooth volume fade-out
   const stopAllSounds = () => {
-    console.log('Stopping all sounds...');
+    console.log('🔇 Stopping Oceansounds.mp3...');
     
-    if (wavesAudioRef.current) {
+    if (oceansoundsAudioRef.current) {
       // Smooth volume fade-out before stopping
-      const currentVolume = wavesAudioRef.current.volume;
+      const currentVolume = oceansoundsAudioRef.current.volume;
       const fadeOutDuration = 1000; // 1 second fade-out
       const steps = 20;
       const volumeStep = currentVolume / steps;
@@ -132,88 +314,89 @@ const EdgeCompatibleSoundManager: React.FC<EdgeCompatibleSoundManagerProps> = ({
       
       let currentStep = 0;
       const fadeOutInterval = setInterval(() => {
-        if (wavesAudioRef.current && currentStep < steps) {
+        if (oceansoundsAudioRef.current && currentStep < steps) {
           currentStep++;
-          wavesAudioRef.current.volume = Math.max(currentVolume - (currentStep * volumeStep), 0);
+          oceansoundsAudioRef.current.volume = Math.max(currentVolume - (currentStep * volumeStep), 0);
         } else {
           clearInterval(fadeOutInterval);
           // Stop after fade-out
-          if (wavesAudioRef.current) {
-            wavesAudioRef.current.pause();
-            wavesAudioRef.current.currentTime = 0;
-            wavesAudioRef.current.volume = 0.5; // Reset to default volume
-            console.log('Waves stopped with fade-out');
+          if (oceansoundsAudioRef.current) {
+            oceansoundsAudioRef.current.pause();
+            oceansoundsAudioRef.current.currentTime = 0;
+            oceansoundsAudioRef.current.volume = 0.7; // Reset to default volume
+            console.log('✅ Oceansounds.mp3 stopped with fade-out');
           }
         }
       }, stepDuration);
     }
-    
-    if (seagull1AudioRef.current) {
-      seagull1AudioRef.current.pause();
-      seagull1AudioRef.current.currentTime = 0;
-      console.log('Seagull1 stopped');
-    }
-    
-    if (seagull2AudioRef.current) {
-      seagull2AudioRef.current.pause();
-      seagull2AudioRef.current.currentTime = 0;
-      console.log('Seagull2 stopped');
-    }
-    
-    // Clear seagull interval
-    if (seagullIntervalRef.current) {
-      clearInterval(seagullIntervalRef.current);
-      seagullIntervalRef.current = null;
-      console.log('Seagull interval cleared');
-    }
   };
 
-  // Toggle sound on/off with immediate start and smooth volume fade-in
+  // Toggle sound on/off with enhanced error handling
   const toggleSound = async () => {
-    console.log('Sound button clicked!');
+    console.log('🎵 Ocean Sounds button clicked!');
+    
+    // Mark that user has interacted for browser autoplay restrictions
+    console.log('👆 User interaction detected for Oceansounds.mp3...');
     
     if (isSoundEnabled) {
-      console.log('Stopping sounds...');
+      console.log('🔇 Stopping Oceansounds.mp3...');
       stopAllSounds();
       setIsSoundEnabled(false);
       setError(null);
       setShowInstructions(false);
+      
     } else {
-      console.log('Starting sounds...');
-      setIsLoading(false); // No loading state needed
+      console.log('🔊 Starting Oceansounds.mp3...');
+      setIsLoading(true);
       setError(null);
       setShowInstructions(false);
       
+      
       try {
         // Initialize audio elements if not already done
-        initializeAudio();
+        await initializeAudio();
         
-        // Start waves immediately with volume fade-in
-        if (wavesAudioRef.current) {
-          console.log('Starting ocean waves immediately...');
+        // Rule 2: Play Oceansounds.mp3 immediately when user clicks
+        console.log('🎵 Playing Oceansounds.mp3 immediately on button click...');
+        
+        // Start Oceansounds.mp3 immediately
+        if (oceansoundsAudioRef.current) {
+          console.log('🎵 Starting Oceansounds.mp3 immediately...');
           
           // Set initial volume to 0 for smooth fade-in
-          wavesAudioRef.current.volume = 0;
+          oceansoundsAudioRef.current.volume = 0;
           
-          // Start playing immediately
+          // CRITICAL: Ensure Oceansounds.mp3 is NEVER muted - Rule 3
+          oceansoundsAudioRef.current.muted = false;
+          
+          // Start playing immediately - bypass global mute system
           try {
-            await wavesAudioRef.current.play();
-            console.log('Ocean waves started immediately!');
+            let playPromise;
+            if ((window as any).__mindtide_audio_play_overridden && (window as any).__mindtide_original_play) {
+              console.log('🔓 Bypassing global mute system for immediate Oceansounds.mp3 playback');
+              playPromise = (window as any).__mindtide_original_play.call(oceansoundsAudioRef.current);
+            } else {
+              console.log('🎵 Using standard play method for immediate Oceansounds.mp3 playback');
+              playPromise = oceansoundsAudioRef.current.play();
+            }
+            
+            await playPromise;
+            console.log('✅ Oceansounds.mp3 started immediately!');
             
             // Smooth volume fade-in after 1 second
             setTimeout(() => {
-              if (wavesAudioRef.current && isSoundEnabled) {
+              if (oceansoundsAudioRef.current && isSoundEnabled) {
                 const fadeInDuration = 2000; // 2 seconds fade-in
-                const targetVolume = 0.5;
+                const targetVolume = 0.7;
                 const steps = 20;
                 const volumeStep = targetVolume / steps;
                 const stepDuration = fadeInDuration / steps;
                 
                 let currentStep = 0;
                 const fadeInInterval = setInterval(() => {
-                  if (wavesAudioRef.current && currentStep < steps) {
+                  if (oceansoundsAudioRef.current && currentStep < steps) {
                     currentStep++;
-                    wavesAudioRef.current.volume = Math.min(currentStep * volumeStep, targetVolume);
+                    oceansoundsAudioRef.current.volume = Math.min(currentStep * volumeStep, targetVolume);
                   } else {
                     clearInterval(fadeInInterval);
                   }
@@ -222,37 +405,45 @@ const EdgeCompatibleSoundManager: React.FC<EdgeCompatibleSoundManagerProps> = ({
             }, 1000);
             
           } catch (playError) {
-            console.error('Failed to start waves:', playError);
+            console.error('❌ Failed to start Oceansounds.mp3:', playError);
             throw playError;
           }
         }
         
-        // Play initial seagull call immediately
-        console.log('Playing initial seagull call...');
-        await playRandomSeagull();
+        // Play initial Oceansounds.mp3 immediately
+        console.log('🎵 Playing initial Oceansounds.mp3...');
+        await playOceansounds();
         
-        // Schedule periodic seagull calls (every 10-20 seconds)
-        seagullIntervalRef.current = setInterval(async () => {
-          if (isSoundEnabled) {
-            console.log('Playing periodic seagull call...');
-            await playRandomSeagull();
-          }
-        }, Math.random() * 10000 + 10000); // Random interval between 10-20 seconds
-        
+        // Oceansounds.mp3 loops continuously
         setIsSoundEnabled(true);
-        console.log('All sounds started successfully!');
+        console.log('Oceansounds.mp3 started successfully!');
+        
+        // CRITICAL: Set up immediate protection
+        if (oceansoundsAudioRef.current) {
+          // Force unmute and set volume
+          oceansoundsAudioRef.current.muted = false;
+          oceansoundsAudioRef.current.volume = 0.7;
+          
+          // Mark as protected
+          (oceansoundsAudioRef.current as any).__mindtide_protected = true;
+          (oceansoundsAudioRef.current as any).__mindtide_oceansounds = true;
+          
+          console.log('🛡️ Oceansounds.mp3 marked as protected from mute systems');
+        }
         
       } catch (error) {
-        console.error('Audio error:', error);
+        console.error('❌ Audio error:', error);
         
         if (error.name === 'NotAllowedError') {
-          setError('Edge blocked audio. Please check Edge settings or try clicking again.');
+          setError('Browser blocked audio. Please check your browser settings or try clicking again.');
           setShowInstructions(true);
         } else {
-          setError('Failed to start audio. Please try again.');
+          setError(`Failed to start Oceansounds.mp3: ${error.message}`);
         }
         
         setIsSoundEnabled(false);
+      } finally {
+        setIsLoading(false);
       }
     }
   };
@@ -287,6 +478,8 @@ const EdgeCompatibleSoundManager: React.FC<EdgeCompatibleSoundManagerProps> = ({
         </div>
       </Button>
       
+
+      
       {error && (
         <div className="flex items-center gap-1 text-xs text-red-400 max-w-xs text-center">
           <AlertCircle className="w-3 h-3 flex-shrink-0" />
@@ -298,10 +491,11 @@ const EdgeCompatibleSoundManager: React.FC<EdgeCompatibleSoundManagerProps> = ({
         <div className="flex items-start gap-1 text-xs text-blue-400 max-w-xs text-center">
           <Info className="w-3 h-3 flex-shrink-0 mt-0.5" />
           <div>
-            <p className="font-medium mb-1">Microsoft Edge Audio Settings:</p>
-            <p className="text-xs">Settings → Cookies and site permissions → Sound</p>
-            <p className="text-xs">Or: edge://settings/content/sound</p>
-            <p className="text-xs">Set "Sites can play sound" to "Allow"</p>
+            <p className="font-medium mb-1">Browser Audio Settings:</p>
+            <p className="text-xs">Chrome: chrome://settings/content/sound</p>
+            <p className="text-xs">Firefox: about:config → media.autoplay.default</p>
+            <p className="text-xs">Safari: Preferences → Websites → Auto-Play</p>
+            <p className="text-xs">Edge: edge://settings/content/sound</p>
           </div>
         </div>
       )}

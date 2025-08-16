@@ -23,7 +23,7 @@ const MindTideLogo: React.FC<MindTideLogoProps> = ({
       }}
     >
       <img 
-        src="/mindtide-logo.png"
+        src="/new logo - Edited.png"
         alt="MindTide Logo"
         width={width}
         height={height}
@@ -36,7 +36,7 @@ const MindTideLogo: React.FC<MindTideLogoProps> = ({
         onError={(e) => {
           const target = e.target as HTMLImageElement;
           console.error('❌ Logo not found at:', target.src);
-          console.log('💡 Make sure mindtide-logo.png is in the public folder');
+          console.log('💡 Make sure "new logo - Edited.png" is in the public folder');
           // Show a simple text fallback
           target.style.display = 'none';
           const fallback = document.createElement('div');

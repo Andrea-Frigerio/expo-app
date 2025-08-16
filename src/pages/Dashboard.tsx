@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { 
@@ -21,18 +21,34 @@ import OceanFactsCard from "@/components/OceanFactsCard";
 import MiniGamesCard from "@/components/MiniGamesCard";
 import JournalButton from "@/components/JournalButton";
 import JournalModal from "@/components/JournalModal";
-import QuickMicroMeditation from "@/components/QuickMicroMeditation";
+import MindfulMinutes from "@/components/MindfulMinutes";
 
-import { useNavigate } from "react-router-dom";
+
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { useTheme } from "@/contexts/ThemeContext";
 
 const Dashboard = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { toast } = useToast();
   const { theme } = useTheme();
   const [isJournalOpen, setIsJournalOpen] = useState(false);
-  const [isMicroMeditationOpen, setIsMicroMeditationOpen] = useState(false);
+  const [isMindfulMinutesOpen, setIsMindfulMinutesOpen] = useState(false);
+  const [mindfulMinutesTab, setMindfulMinutesTab] = useState<'metrics' | 'achievements' | 'actions'>('metrics');
+
+  // Handle URL parameters for opening modals
+  useEffect(() => {
+    const openModal = searchParams.get('open');
+    const tab = searchParams.get('tab') as 'metrics' | 'achievements' | 'actions';
+    
+    if (openModal === 'mindful-minutes') {
+      setIsMindfulMinutesOpen(true);
+      if (tab && ['metrics', 'achievements', 'actions'].includes(tab)) {
+        setMindfulMinutesTab(tab);
+      }
+    }
+  }, [searchParams]);
 
   const handleLogout = () => {
     toast({
@@ -52,6 +68,8 @@ const Dashboard = () => {
   const handleFeatureClick = (title: string) => {
     if (title === "Ocean Journal") {
       setIsJournalOpen(true);
+    } else if (title === "Mindful Minutes") {
+      setIsMindfulMinutesOpen(true);
     } else {
       comingSoonToast();
     }
@@ -153,30 +171,18 @@ const Dashboard = () => {
                 </p>
               </div>
               
-              {/* Quick Micro-Meditation Button */}
-              <Button
-                onClick={() => setIsMicroMeditationOpen(true)}
-                className="btn-journal group relative overflow-hidden"
-              >
-                <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                <div className="relative flex items-center space-x-2">
-                  <Timer className={`w-4 h-4 ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
-                  <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>60s Reset</span>
-                </div>
-                
-                {/* Floating particles */}
-                <div className="absolute inset-0 pointer-events-none">
-                  <div className="absolute top-1/4 left-1/4 w-1 h-1 bg-white/60 rounded-full animate-ping"></div>
-                  <div className="absolute bottom-1/4 right-1/4 w-1 h-1 bg-white/40 rounded-full animate-ping" style={{ animationDelay: '1s' }}></div>
-                </div>
-              </Button>
+              {/* Quick Micro-Meditation Button - Removed, now available in MeditationTool */}
             </div>
           </div>
 
           {/* Quick Stats */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             {quickStats.map((stat, index) => (
-              <Card key={index} className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_30px_rgba(139,92,246,0.75)]'} hover:scale-105 transform`}>
+              <Card 
+                key={index} 
+                className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_30px_rgba(139,92,246,0.75)]'} hover:scale-105 transform cursor-pointer`}
+                onClick={() => stat.title === "Mindful Minutes" ? setIsMindfulMinutesOpen(true) : null}
+              >
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div>
@@ -350,16 +356,18 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* Quick Micro-Meditation Modal */}
-      <QuickMicroMeditation
-        isOpen={isMicroMeditationOpen}
-        onClose={() => setIsMicroMeditationOpen(false)}
-      />
-
       {/* Journal Modal */}
       <JournalModal 
         isOpen={isJournalOpen} 
         onClose={() => setIsJournalOpen(false)} 
+      />
+
+      {/* Mindful Minutes Modal */}
+      <MindfulMinutes
+        isOpen={isMindfulMinutesOpen}
+        onClose={() => setIsMindfulMinutesOpen(false)}
+        activeTab={mindfulMinutesTab}
+        onTabChange={(tab) => setMindfulMinutesTab(tab)}
       />
     </div>
   );

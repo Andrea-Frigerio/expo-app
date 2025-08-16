@@ -6,12 +6,14 @@ interface SmoothBreathingFillProps {
   inhaleDuration?: number; // in seconds
   holdDuration?: number;   // in seconds
   exhaleDuration?: number; // in seconds
+  holdAfterExhale?: number; // in seconds for box breathing
   duration?: number;       // total meditation duration in seconds
   isActive?: boolean;
   onPhaseChange?: (phase: 'inhale' | 'hold' | 'exhale') => void;
   showControls?: boolean;
   onPause?: () => void;
   onReset?: () => void;
+  enableAudioGuidance?: boolean; // Enable/disable audio breathing cues
 }
 
 const SmoothBreathingFill: React.FC<SmoothBreathingFillProps> = ({
@@ -19,12 +21,14 @@ const SmoothBreathingFill: React.FC<SmoothBreathingFillProps> = ({
   inhaleDuration = 4,
   holdDuration = 7,
   exhaleDuration = 8,
+  holdAfterExhale = 0,
   duration,
   isActive = true,
   onPhaseChange,
   showControls = false,
   onPause,
-  onReset
+  onReset,
+  enableAudioGuidance = true
 }) => {
   const { theme } = useTheme();
   const [currentPhase, setCurrentPhase] = useState<'inhale' | 'hold' | 'exhale'>('inhale');
@@ -34,6 +38,49 @@ const SmoothBreathingFill: React.FC<SmoothBreathingFillProps> = ({
   const startTimeRef = useRef<number>();
   const phaseStartTimeRef = useRef<number>();
   const currentPhaseRef = useRef<'inhale' | 'hold' | 'exhale'>('inhale');
+
+  // Audio elements for breathing guidance
+  const inhaleAudioRef = useRef<HTMLAudioElement | null>(null);
+  const holdAudioRef = useRef<HTMLAudioElement | null>(null);
+  const exhaleAudioRef = useRef<HTMLAudioElement | null>(null);
+
+  // Initialize audio elements
+  useEffect(() => {
+    if (enableAudioGuidance) {
+      inhaleAudioRef.current = new Audio('/sounds/Inhale.mp3');
+      holdAudioRef.current = new Audio('/sounds/Hold.mp3');
+      exhaleAudioRef.current = new Audio('/sounds/Exhale.mp3');
+      
+      // Set volume for breathing cues
+      inhaleAudioRef.current.volume = 0.6;
+      holdAudioRef.current.volume = 0.6;
+      exhaleAudioRef.current.volume = 0.6;
+    }
+  }, [enableAudioGuidance]);
+
+  // Function to play breathing phase audio cues
+  const playPhaseAudio = (phase: 'inhale' | 'hold' | 'exhale') => {
+    if (!enableAudioGuidance) return;
+    
+    try {
+      if (phase === 'inhale' && inhaleAudioRef.current) {
+        inhaleAudioRef.current.currentTime = 0;
+        inhaleAudioRef.current.play().catch(console.error);
+      } else if (phase === 'hold' && holdAudioRef.current) {
+        // Only play hold sound if this pattern actually has hold phases
+        const hasHoldPhases = holdDuration > 0 || (holdAfterExhale && holdAfterExhale > 0);
+        if (hasHoldPhases) {
+          holdAudioRef.current.currentTime = 0;
+          holdAudioRef.current.play().catch(console.error);
+        }
+      } else if (phase === 'exhale' && exhaleAudioRef.current) {
+        exhaleAudioRef.current.currentTime = 0;
+        exhaleAudioRef.current.play().catch(console.error);
+      }
+    } catch (error) {
+      console.error('Error playing breathing audio:', error);
+    }
+  };
 
   // Color definitions
   const colors = {
@@ -59,7 +106,7 @@ const SmoothBreathingFill: React.FC<SmoothBreathingFillProps> = ({
       // Smooth transition from dark to light (emptying)
       return interpolateColor(darkColor, lightColor, progress);
     } else {
-      // Hold phase - stay at dark color (fully filled)
+      // Both hold phases - stay at dark color (fully filled)
       return darkColor;
     }
   };
@@ -72,7 +119,7 @@ const SmoothBreathingFill: React.FC<SmoothBreathingFillProps> = ({
       // Gradually decrease opacity (emptying)
       return 0.9 - (0.9 - 0.3) * easeInOut(progress);
     } else {
-      // Hold phase - stay at full opacity
+      // Both hold phases - stay at full opacity
       return 0.9;
     }
   };
@@ -85,7 +132,7 @@ const SmoothBreathingFill: React.FC<SmoothBreathingFillProps> = ({
       // Gradually empty from top to bottom
       return 1 - easeInOut(progress);
     } else {
-      // Hold phase - stay fully filled
+      // Both hold phases - stay fully filled
       return 1;
     }
   };
@@ -94,12 +141,29 @@ const SmoothBreathingFill: React.FC<SmoothBreathingFillProps> = ({
     let phaseDuration: number;
     let remainingTime: number;
     
+    // Determine which breathing pattern we're using
+    const hasHoldAfterExhale = holdAfterExhale && holdAfterExhale > 0;
+    const isBoxBreathing = hasHoldAfterExhale;
+
     if (currentPhase === 'inhale') {
       phaseDuration = inhaleDuration;
       remainingTime = Math.ceil((1 - phaseProgress) * phaseDuration);
     } else if (currentPhase === 'hold') {
-      phaseDuration = holdDuration;
-      remainingTime = Math.ceil((1 - phaseProgress) * phaseDuration);
+      if (isBoxBreathing) {
+        // Box breathing: Check if this is first hold (after inhale) or second hold (after exhale)
+        const totalTimeElapsed = phaseStartTimeRef.current && startTimeRef.current ? 
+          (phaseStartTimeRef.current - startTimeRef.current) / 1000 : 0;
+        const cycleTime = inhaleDuration + holdDuration + exhaleDuration + holdAfterExhale;
+        const timeInCurrentCycle = totalTimeElapsed % cycleTime;
+        const isFirstHold = timeInCurrentCycle < (inhaleDuration + holdDuration);
+        const currentHoldDuration = isFirstHold ? holdDuration : holdAfterExhale;
+        
+        remainingTime = Math.ceil((1 - phaseProgress) * currentHoldDuration);
+      } else {
+        // Deep Tide: Single hold phase
+        phaseDuration = holdDuration;
+        remainingTime = Math.ceil((1 - phaseProgress) * phaseDuration);
+      }
     } else {
       phaseDuration = exhaleDuration;
       remainingTime = Math.ceil((1 - phaseProgress) * phaseDuration);
@@ -150,26 +214,64 @@ const SmoothBreathingFill: React.FC<SmoothBreathingFillProps> = ({
     let nextPhase: 'inhale' | 'hold' | 'exhale' = currentPhaseRef.current;
     let newPhaseProgress = 0;
     
+    // Determine which breathing pattern we're using
+    const hasHoldAfterExhale = holdAfterExhale && holdAfterExhale > 0;
+    const isBoxBreathing = hasHoldAfterExhale;
+    const hasHoldPhase = holdDuration > 0;
+    
     if (currentPhaseRef.current === 'inhale') {
       if (phaseElapsed >= inhaleDuration) {
         shouldTransition = true;
-        nextPhase = 'hold';
+        // Skip hold phase if it's 0 duration
+        if (hasHoldPhase) {
+          nextPhase = 'hold';
+        } else {
+          nextPhase = 'exhale';
+        }
         newPhaseProgress = 0;
       } else {
         newPhaseProgress = phaseElapsed / inhaleDuration;
       }
     } else if (currentPhaseRef.current === 'hold') {
-      if (phaseElapsed >= holdDuration) {
+      if (isBoxBreathing) {
+        // Box breathing: Check if this is first hold (after inhale) or second hold (after exhale)
+        const totalTimeElapsed = phaseStartTimeRef.current && startTimeRef.current ? 
+          (phaseStartTimeRef.current - startTimeRef.current) / 1000 : 0;
+        const cycleTime = inhaleDuration + holdDuration + exhaleDuration + holdAfterExhale;
+        const timeInCurrentCycle = totalTimeElapsed % cycleTime;
+        const isFirstHold = timeInCurrentCycle < (inhaleDuration + holdDuration);
+        const currentHoldDuration = isFirstHold ? holdDuration : holdAfterExhale;
+        
+        if (phaseElapsed >= currentHoldDuration) {
+          shouldTransition = true;
+          nextPhase = isFirstHold ? 'exhale' : 'inhale';
+          newPhaseProgress = 0;
+        } else {
+          newPhaseProgress = phaseElapsed / currentHoldDuration;
+        }
+      } else if (hasHoldPhase) {
+        // Deep Tide: Single hold phase
+        if (phaseElapsed >= holdDuration) {
+          shouldTransition = true;
+          nextPhase = 'exhale';
+          newPhaseProgress = 0;
+        } else {
+          newPhaseProgress = phaseElapsed / holdDuration;
+        }
+      } else {
+        // No hold phase, skip to exhale
         shouldTransition = true;
         nextPhase = 'exhale';
         newPhaseProgress = 0;
-      } else {
-        newPhaseProgress = phaseElapsed / holdDuration;
       }
     } else if (currentPhaseRef.current === 'exhale') {
       if (phaseElapsed >= exhaleDuration) {
         shouldTransition = true;
-        nextPhase = 'inhale'; // Loop back to inhale
+        if (isBoxBreathing) {
+          nextPhase = 'hold'; // Second hold phase for box breathing
+        } else {
+          nextPhase = 'inhale'; // Back to inhale for Deep Tide and Flowing Wave
+        }
         newPhaseProgress = 0;
       } else {
         newPhaseProgress = phaseElapsed / exhaleDuration;
@@ -179,6 +281,9 @@ const SmoothBreathingFill: React.FC<SmoothBreathingFillProps> = ({
     // Handle phase transition
     if (shouldTransition) {
       console.log(`Phase transition: ${currentPhaseRef.current} → ${nextPhase} at ${totalElapsed.toFixed(1)}s`);
+      
+      // Play audio cue for the new phase
+      playPhaseAudio(nextPhase);
       
       currentPhaseRef.current = nextPhase;
       setCurrentPhase(nextPhase);
@@ -213,6 +318,11 @@ const SmoothBreathingFill: React.FC<SmoothBreathingFillProps> = ({
       setPhaseProgress(0);
       
       console.log('Starting breathing animation');
+      
+      // Play initial inhale audio cue
+      if (enableAudioGuidance) {
+        setTimeout(() => playPhaseAudio('inhale'), 100);
+      }
       
       // Start animation
       animationRef.current = requestAnimationFrame(animate);
@@ -292,17 +402,17 @@ const SmoothBreathingFill: React.FC<SmoothBreathingFillProps> = ({
         />
         
         {/* Phase Indicator with Countdown */}
-        <div className="absolute -bottom-16 left-1/2 transform -translate-x-1/2 text-center">
+        <div className="absolute -bottom-14 left-1/2 transform -translate-x-1/2 text-center">
           <div 
-            className={`text-lg font-semibold transition-colors duration-300 ${
+            className={`text-2xl font-bold transition-colors duration-300 ${
               theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'
             }`}
           >
             {currentPhase.charAt(0).toUpperCase() + currentPhase.slice(1)}
           </div>
           <div 
-            className={`text-sm transition-colors duration-300 ${
-              theme === 'dark' ? 'text-black/60' : 'text-white/60'
+            className={`text-xl font-semibold transition-colors duration-300 ${
+              theme === 'dark' ? 'text-black/70' : 'text-white/70'
             }`}
           >
             {getPhaseTimeLeft()}s

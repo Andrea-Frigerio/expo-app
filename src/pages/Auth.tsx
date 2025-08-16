@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ArrowLeft, Waves, Eye, EyeOff } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useTheme } from "@/contexts/ThemeContext";
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -19,6 +20,7 @@ const Auth = () => {
   });
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { theme } = useTheme();
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData(prev => ({
@@ -71,9 +73,9 @@ const Auth = () => {
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2">
+          <h1 className="text-3xl font-bold text-white mb-2">
             Welcome to{" "}
-            <span className="text-3xl font-bold text-white">
+            <span className="text-3xl font-bold">
               <span className="text-cyan-400">Mind</span>
               <span className="text-purple-400">Tide</span>
             </span>
@@ -91,7 +93,7 @@ const Auth = () => {
                 <TabsTrigger 
                   value="login" 
                   onClick={() => setIsLogin(true)}
-                  className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+                  className="data-[state=active]:bg-mindTurquoise data-[state=active]:text-white hover:bg-mindTurquoise/50 hover:text-white transition-colors"
                 >
                   Login
                 </TabsTrigger>
@@ -110,7 +112,7 @@ const Auth = () => {
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Email Field */}
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-foreground">Email</Label>
+                <Label htmlFor="email" className="text-white">Email</Label>
                 <Input
                   id="email"
                   name="email"
@@ -119,13 +121,13 @@ const Auth = () => {
                   value={formData.email}
                   onChange={handleInputChange}
                   required
-                  className="bg-input/50 border-border/50 focus:border-primary focus:ring-primary/20"
+                  className="bg-input/50 border-border/50 focus:border-primary focus:ring-primary/20 text-white placeholder:text-white/70"
                 />
               </div>
 
               {/* Password Field */}
               <div className="space-y-2">
-                <Label htmlFor="password" className="text-foreground">Password</Label>
+                <Label htmlFor="password" className="text-white">Password</Label>
                 <div className="relative">
                   <Input
                     id="password"
@@ -135,7 +137,7 @@ const Auth = () => {
                     value={formData.password}
                     onChange={handleInputChange}
                     required
-                    className="bg-input/50 border-border/50 focus:border-primary focus:ring-primary/20 pr-10"
+                    className="bg-input/50 border-border/50 focus:border-primary focus:ring-primary/20 pr-10 text-white placeholder:text-white/70"
                   />
                   <Button
                     type="button"
@@ -156,7 +158,7 @@ const Auth = () => {
               {/* Confirm Password Field (Sign Up Only) */}
               {!isLogin && (
                 <div className="space-y-2">
-                  <Label htmlFor="confirmPassword" className="text-foreground">Confirm Password</Label>
+                  <Label htmlFor="confirmPassword" className="text-white">Confirm Password</Label>
                   <Input
                     id="confirmPassword"
                     name="confirmPassword"
@@ -165,7 +167,7 @@ const Auth = () => {
                     value={formData.confirmPassword}
                     onChange={handleInputChange}
                     required
-                    className="bg-input/50 border-border/50 focus:border-primary focus:ring-primary/20"
+                    className="bg-input/50 border-border/50 focus:border-primary focus:ring-primary/20 text-white placeholder:text-white/70"
                   />
                 </div>
               )}
@@ -173,8 +175,7 @@ const Auth = () => {
               {/* Submit Button */}
               <Button 
                 type="submit" 
-                variant="tide" 
-                className="w-full group"
+                className="w-full btn-journal group relative overflow-hidden"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (
@@ -184,8 +185,17 @@ const Auth = () => {
                   </div>
                 ) : (
                   <>
-                    {isLogin ? "Sign In" : "Create Account"}
-                    <Waves className="group-hover:animate-wave" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <div className="relative flex items-center space-x-2">
+                      <span className="font-semibold">{isLogin ? "Sign In" : "Create Account"}</span>
+                      <Waves className="group-hover:animate-wave" />
+                    </div>
+                    
+                    {/* Floating particles */}
+                    <div className="absolute inset-0 pointer-events-none">
+                      <div className="absolute top-1/4 left-1/4 w-1 h-1 bg-white/60 rounded-full animate-ping"></div>
+                      <div className="absolute bottom-1/4 right-1/4 w-1 h-1 bg-white/40 rounded-full animate-ping" style={{ animationDelay: '1s' }}></div>
+                    </div>
                   </>
                 )}
               </Button>

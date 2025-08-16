@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { ChevronDown, Waves, Compass, BookOpen, Gamepad2, Quote, Palette, Sparkles, BarChart3 } from 'lucide-react';
+import { ChevronDown, Compass, BookOpen, Gamepad2, Quote, Palette, Sparkles, BarChart3 } from 'lucide-react';
 import MindTideLogo from '@/components/MindTideLogo';
 import ThemeToggle from '@/components/ThemeToggle';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -23,7 +23,31 @@ const Index = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-2">
-              <Waves className="h-8 w-8 text-cyan-300" />
+              {/* Custom Wave Pattern matching the logo */}
+              <div className="h-8 w-8 flex items-center justify-center">
+                <svg 
+                  viewBox="0 0 32 32" 
+                  className="h-full w-full text-cyan-300"
+                  fill="currentColor"
+                >
+                  {/* Wave pattern matching the logo design */}
+                  <path d="M2 24c2-2 4-3 6-3s4 1 6 3 4 3 6 3 4-1 6-3 4-3 6-3 4 1 6 3" 
+                        stroke="currentColor" 
+                        strokeWidth="1.5" 
+                        fill="none" 
+                        strokeLinecap="round"/>
+                  <path d="M2 20c2-2 4-3 6-3s4 1 6 3 4 3 6 3 4-1 6-3 4-3 6-3 4 1 6 3" 
+                        stroke="currentColor" 
+                        strokeWidth="1.5" 
+                        fill="none" 
+                        strokeLinecap="round"/>
+                  <path d="M2 16c2-2 4-3 6-3s4 1 6 3 4 3 6 3 4-1 6-3 4-3 6-3 4 1 6 3" 
+                        stroke="currentColor" 
+                        strokeWidth="1.5" 
+                        fill="none" 
+                        strokeLinecap="round"/>
+                </svg>
+              </div>
               <span className="text-xl font-bold text-white">
                 <span className="text-cyan-400">Mind</span>
                 <span className="text-purple-400">Tide</span>
@@ -38,7 +62,28 @@ const Index = () => {
                 <div className="relative flex items-center space-x-2">
                   <BarChart3 className={`w-5 h-5 group-hover:animate-pulse ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
                   <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>Dashboard</span>
-                  <Waves className={`w-4 h-4 opacity-70 ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
+                  {/* Custom Wave Pattern */}
+                  <svg 
+                    viewBox="0 0 16 16" 
+                    className={`w-4 h-4 opacity-70 ${theme === 'dark' ? 'text-black' : 'text-white'}`}
+                    fill="currentColor"
+                  >
+                    <path d="M1 12c1-1 2-1.5 3-1.5s2 0.5 3 1.5 2 1.5 3 1.5 2-0.5 3-1.5" 
+                          stroke="currentColor" 
+                          strokeWidth="1" 
+                          fill="none" 
+                          strokeLinecap="round"/>
+                    <path d="M1 10c1-1 2-1.5 3-1.5s2 0.5 3 1.5 2 1.5 3 1.5 2-0.5 3-1.5" 
+                          stroke="currentColor" 
+                          strokeWidth="1" 
+                          fill="none" 
+                          strokeLinecap="round"/>
+                    <path d="M1 8c1-1 2-1.5 3-1.5s2 0.5 3 1.5 2 1.5 3 1.5 2-0.5 3-1.5" 
+                          stroke="currentColor" 
+                          strokeWidth="1" 
+                          fill="none" 
+                          strokeLinecap="round"/>
+                  </svg>
                 </div>
                 
                 {/* Floating particles */}
@@ -130,7 +175,28 @@ const Index = () => {
             <Card className="bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 hover:animate-glow-purple hover:shadow-[0_0_30px_rgba(139,92,246,0.75)] hover:scale-105 transform">
               <CardHeader>
                 <div className="flex items-center space-x-2">
-                  <Waves className="h-5 w-5 text-cyan-300" />
+                  {/* Custom Wave Pattern */}
+                  <svg 
+                    viewBox="0 0 20 20" 
+                    className="h-5 w-5 text-cyan-300"
+                    fill="currentColor"
+                  >
+                    <path d="M1 15c1.5-1.5 3-2 5-2s3.5 0.5 5 2 3 2 5 2 3.5-0.5 5-2" 
+                          stroke="currentColor" 
+                          strokeWidth="1.2" 
+                          fill="none" 
+                          strokeLinecap="round"/>
+                    <path d="M1 12c1.5-1.5 3-2 5-2s3.5 0.5 5 2 3 2 5 2 3.5-0.5 5-2" 
+                          stroke="currentColor" 
+                          strokeWidth="1.2" 
+                          fill="none" 
+                          strokeLinecap="round"/>
+                    <path d="M1 9c1.5-1.5 3-2 5-2s3.5 0.5 5 2 3 2 5 2 3.5-0.5 5-2" 
+                          stroke="currentColor" 
+                          strokeWidth="1.2" 
+                          fill="none" 
+                          strokeLinecap="round"/>
+                  </svg>
                   <CardTitle className="text-white">Ocean Animations</CardTitle>
                 </div>
               </CardHeader>
@@ -205,7 +271,28 @@ const Index = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div>
               <div className="flex items-center space-x-2 mb-4">
-                <Waves className="h-6 w-6 text-cyan-300" />
+                {/* Custom Wave Pattern */}
+                <svg 
+                  viewBox="0 0 24 24" 
+                  className="h-6 w-6 text-cyan-300"
+                  fill="currentColor"
+                >
+                  <path d="M1 18c2-2 4-3 6-3s4 1 6 3 4 3 6 3 4-1 6-3" 
+                        stroke="currentColor" 
+                        strokeWidth="1.5" 
+                        fill="none" 
+                        strokeLinecap="round"/>
+                  <path d="M1 15c2-2 4-3 6-3s4 1 6 3 4 3 6 3 4-1 6-3" 
+                        stroke="currentColor" 
+                        strokeWidth="1.5" 
+                        fill="none" 
+                        strokeLinecap="round"/>
+                  <path d="M1 12c2-2 4-3 6-3s4 1 6 3 4 3 6 3 4-1 6-3" 
+                        stroke="currentColor" 
+                        strokeWidth="1.5" 
+                        fill="none" 
+                        strokeLinecap="round"/>
+                </svg>
                 <span className="text-xl font-bold text-white">
                   <span className="text-cyan-400">Mind</span>
                   <span className="text-purple-400">Tide</span>

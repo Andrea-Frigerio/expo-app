@@ -88,15 +88,22 @@ const OceanFactsCard: React.FC<OceanFactsCardProps> = ({ className = '' }) => {
           <div className="flex items-center gap-2">
             {currentFact.icon}
             <div className="flex-1">
-              <p className={`text-sm font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>
-                {currentFact.title}
-              </p>
-              <p className={`text-xs ${theme === 'dark' ? 'text-black/70' : 'text-white/70'} line-clamp-2`}>
-                {currentFact.fact}
-              </p>
+                <p className={`text-sm font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>
+                  {currentFact.title}
+                </p>
+                              <p className={`text-xs ${theme === 'dark' ? 'text-black/70 font-semibold' : 'text-white/70 font-semibold'} line-clamp-2`}>
+                  {currentFact.fact}
+                </p>
             </div>
             <div className="text-right text-xs">
-              <Badge variant="secondary" className="bg-blue-500/20 text-blue-200 text-xs px-2 py-1">
+              <Badge 
+                variant="secondary" 
+                className={`text-xs px-2 py-1 transition-all duration-200 ${
+                  theme === 'dark' 
+                    ? 'bg-cyan-400/20 text-black hover:bg-cyan-400 hover:text-black' 
+                    : 'bg-purple-500/20 text-white hover:bg-purple-500 hover:text-white'
+                }`}
+              >
                 {currentFact.category}
               </Badge>
             </div>
@@ -106,13 +113,13 @@ const OceanFactsCard: React.FC<OceanFactsCardProps> = ({ className = '' }) => {
           <div className="flex justify-between text-xs">
             <div className="flex items-center gap-1">
               <Fish className="w-3 h-3 text-cyan-400" />
-              <span className={`${theme === 'dark' ? 'text-black/70' : 'text-white/70'}`}>
+              <span className={`${theme === 'dark' ? 'text-black/70 font-semibold' : 'text-white/70 font-semibold'}`}>
                 {oceanFacts.length} facts
               </span>
             </div>
             <div className="flex items-center gap-1">
               <Waves className="w-3 h-3 text-blue-400" />
-              <span className={`${theme === 'dark' ? 'text-black/70' : 'text-white/70'}`}>
+              <span className={`${theme === 'dark' ? 'text-black/70 font-semibold' : 'text-white/70 font-semibold'}`}>
                 {currentFactIndex + 1}/{oceanFacts.length}
               </span>
             </div>
@@ -122,7 +129,14 @@ const OceanFactsCard: React.FC<OceanFactsCardProps> = ({ className = '' }) => {
           <div className="pt-2 border-t border-white/10 mt-auto">
             <div className="flex items-center gap-1">
               <Brain className="w-3 h-3 text-cyan-400" />
-              <Badge variant="secondary" className="bg-gradient-tide text-primary-foreground text-xs px-2 py-1">
+              <Badge 
+                variant="secondary" 
+                className={`text-xs px-2 py-1 transition-all duration-200 ${
+                  theme === 'dark' 
+                    ? 'bg-cyan-400/20 text-black hover:bg-cyan-400 hover:text-black' 
+                    : 'bg-purple-500/20 text-white hover:bg-purple-500 hover:text-white'
+                }`}
+              >
                 {getOceanMood()}
               </Badge>
             </div>

@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Badge } from './ui/badge';
-import { Loader2, MapPin, RefreshCw, Search, Thermometer, Droplets, Wind, Sunrise, Sunset, Home, Sun, Cloud, Umbrella, Snowflake, Activity } from 'lucide-react';
+import { Loader2, MapPin, RefreshCw, Search, Thermometer, Droplets, Wind, Sunrise, Sunset, Home, Sun, Cloud, Umbrella, Snowflake, Activity, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface WeatherWidgetProps {
@@ -20,6 +20,10 @@ export const WeatherWidget: React.FC<WeatherWidgetProps> = ({
   const [searchCity, setSearchCity] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   const [debugMode, setDebugMode] = useState(false);
+  const [showSearchResults, setShowSearchResults] = useState(false);
+  const [searchSuggestions, setSearchSuggestions] = useState<string[]>([]);
+  const [selectedCities, setSelectedCities] = useState<string[]>([]);
+  const [isSearchMode, setIsSearchMode] = useState(false);
   
   const { 
     weather, 
@@ -29,6 +33,14 @@ export const WeatherWidget: React.FC<WeatherWidgetProps> = ({
     getWeatherByCity 
   } = useWeather();
 
+  // Available cities for search
+  const availableCities = [
+    'Oslo', 'London', 'New York', 'Tokyo', 'Sydney', 'Amsterdam', 'Paris', 'Berlin',
+    'Rome', 'Madrid', 'Barcelona', 'Vienna', 'Prague', 'Budapest', 'Warsaw',
+    'Stockholm', 'Copenhagen', 'Helsinki', 'Reykjavik', 'Dublin', 'Edinburgh',
+    'Malden', 'Rotterdam', 'The Hague', 'Utrecht', 'Eindhoven', 'Tilburg'
+  ];
+
   const handleCitySearch = async () => {
     if (!searchCity.trim()) return;
     
@@ -36,6 +48,8 @@ export const WeatherWidget: React.FC<WeatherWidgetProps> = ({
     try {
       await getWeatherByCity(searchCity.trim());
       setSearchCity('');
+      setShowSearchResults(false);
+      setSearchSuggestions([]);
     } catch (error) {
       console.error('Failed to search city:', error);
     } finally {
@@ -43,9 +57,60 @@ export const WeatherWidget: React.FC<WeatherWidgetProps> = ({
     }
   };
 
+  const handleCityInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setSearchCity(value);
+    
+    if (value.trim() === '') {
+      setSearchSuggestions([]);
+      setShowSearchResults(false);
+      return;
+    }
+
+    const filtered = availableCities.filter(city =>
+      city.toLowerCase().includes(value.toLowerCase())
+    );
+    setSearchSuggestions(filtered.slice(0, 5));
+    setShowSearchResults(filtered.length > 0);
+  };
+
+  const handleCitySelect = async (city: string) => {
+    if (!selectedCities.includes(city)) {
+      setSelectedCities(prev => [...prev, city]);
+      
+      try {
+        await getWeatherByCity(city);
+        setSearchCity('');
+        setShowSearchResults(false);
+        setSearchSuggestions([]);
+        setIsSearchMode(false); // Exit search mode and return to weather view
+      } catch (error) {
+        console.error('Failed to get weather for city:', error);
+      }
+    }
+  };
+
+  const removeCity = (cityToRemove: string) => {
+    setSelectedCities(prev => prev.filter(city => city !== cityToRemove));
+  };
+
+  const toggleSearchMode = () => {
+    setIsSearchMode(!isSearchMode);
+    if (!isSearchMode) {
+      // Entering search mode
+      setSearchCity('');
+      setShowSearchResults(false);
+      setSearchSuggestions([]);
+    }
+  };
+
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter') {
-      handleCitySearch();
+      if (searchSuggestions.length > 0) {
+        handleCitySelect(searchSuggestions[0]);
+      } else {
+        handleCitySearch();
+      }
     }
   };
 
@@ -124,28 +189,208 @@ export const WeatherWidget: React.FC<WeatherWidgetProps> = ({
 
   return (
     <div className={`space-y-4 ${className}`}>
-      {/* Search Bar */}
-      <Card className="bg-white/10 backdrop-blur-md border-white/20">
-        <CardContent className="p-4">
-          <div className="flex gap-2">
-            <Input
-              placeholder="Search city..."
-              value={searchCity}
-              onChange={(e) => setSearchCity(e.target.value)}
-              onKeyPress={handleKeyPress}
-              className="bg-white/10 border-white/20 text-white placeholder:text-white/60"
-            />
+            {/* Dynamic Weather/Search Card - Transforms between modes */}
+      <Card className="bg-white/10 backdrop-blur-md border-white/20 h-[400px] flex flex-col">
+        <CardContent className="p-4 flex flex-col h-full">
+          {/* Header with Search Toggle */}
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-white font-medium">
+              {isSearchMode ? 'Search Cities' : 'Weather'}
+            </h3>
             <Button
-              onClick={handleCitySearch}
-              disabled={isSearching || !searchCity.trim()}
-              className="bg-white/20 hover:bg-white/30 text-white border-white/20"
+              onClick={toggleSearchMode}
+              variant="ghost"
+              size="sm"
+              className="text-white/80 hover:text-white hover:bg-white/10"
             >
-              {isSearching ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+              {isSearchMode ? (
+                <X className="w-4 h-4" />
               ) : (
                 <Search className="w-4 h-4" />
               )}
             </Button>
+          </div>
+
+          {/* Content Area - Switches between Weather and Search */}
+          <div className="flex-1 overflow-hidden">
+            <AnimatePresence mode="wait">
+              {isSearchMode ? (
+                // SEARCH MODE - Entire card becomes search container
+                <motion.div
+                  key="search"
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: 20 }}
+                  transition={{ duration: 0.3 }}
+                  className="h-full flex flex-col"
+                >
+                  {/* Search Input */}
+                  <div className="relative mb-4">
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-cyan-400 w-4 h-4" />
+                    <Input
+                      placeholder="Search for a city..."
+                      value={searchCity}
+                      onChange={handleCityInputChange}
+                      onKeyPress={handleKeyPress}
+                      className="pl-10 pr-4 py-2 bg-white/10 backdrop-blur-sm border-white/20 text-white placeholder-gray-400 focus:ring-2 focus:ring-cyan-400 transition-all duration-200"
+                      autoFocus
+                    />
+                    {searchCity && (
+                      <button
+                        onClick={() => {
+                          setSearchCity('');
+                          setShowSearchResults(false);
+                          setSearchSuggestions([]);
+                        }}
+                        className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
+                        title="Clear search"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Search Results or Popular Cities */}
+                  <div className="flex-1">
+                    {showSearchResults ? (
+                      // Search Results
+                      <div className="h-full flex flex-col">
+                        <div className="text-xs text-white/60 mb-3">
+                          Found {searchSuggestions.length} city{searchSuggestions.length !== 1 ? 'ies' : ''}
+                        </div>
+                        <div className="flex-1 space-y-2 overflow-y-auto">
+                          {searchSuggestions.map((city) => (
+                            <button
+                              key={city}
+                              onClick={() => handleCitySelect(city)}
+                              className="w-full text-left px-3 py-2 hover:bg-white/10 rounded-md text-white flex items-center gap-2 transition-colors"
+                            >
+                              <MapPin className="w-4 h-4 text-cyan-400" />
+                              {city}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ) : (
+                      // Popular Cities (when not searching)
+                      <div className="h-full flex flex-col">
+                        <div className="text-xs text-white/60 mb-3">Popular cities:</div>
+                        <div className="flex-1 flex flex-wrap gap-2 content-start">
+                          {['Oslo', 'London', 'New York', 'Tokyo', 'Sydney', 'Malden'].map((city) => (
+                            <Button
+                              key={city}
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleCitySelect(city)}
+                              className="bg-white/10 border-white/20 text-white hover:bg-white/20 transition-all duration-200 hover:scale-105"
+                            >
+                              {city}
+                            </Button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
+              ) : (
+                // WEATHER MODE - Show current weather
+                <motion.div
+                  key="weather"
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -20 }}
+                  transition={{ duration: 0.3 }}
+                  className="h-full flex flex-col"
+                >
+                  {weather ? (
+                    <>
+                      {/* Current Weather Display */}
+                      <div className="flex items-center justify-between mb-4">
+                        <div className="flex items-center gap-4">
+                          <img
+                            src={weatherService.getWeatherIconUrl(weather.current.icon)}
+                            alt={weather.current.description}
+                            className="w-16 h-16"
+                          />
+                          <div>
+                            <div className="text-3xl font-bold text-white">
+                              {weather.current.temp}°C
+                            </div>
+                            <div className="text-white/80 capitalize">
+                              {weather.current.description}
+                            </div>
+                          </div>
+                        </div>
+                        
+                        <div className="text-right">
+                          <div className="text-sm text-white/60">Feels like</div>
+                          <div className="text-lg text-white">
+                            {weather.current.feels_like}°C
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Location Info */}
+                      <div className="flex items-center gap-2 mb-4">
+                        <MapPin className="w-4 h-4 text-white/80" />
+                        <span className="text-white/80">
+                          {weather.location.name}, {weather.location.country}
+                        </span>
+                      </div>
+
+                      {/* Weather Mood */}
+                      <div className="bg-white/5 rounded-lg p-3 mb-4">
+                        <p className="text-white/90 text-sm italic">
+                          {getWeatherMood(weather.current.description)}
+                        </p>
+                      </div>
+
+                      {/* Selected Cities */}
+                      {selectedCities.length > 0 && (
+                        <div className="mt-auto">
+                          <div className="text-xs text-white/60 mb-2">Selected cities:</div>
+                          <div className="flex flex-wrap gap-2">
+                            {selectedCities.map((city) => (
+                              <Badge
+                                key={city}
+                                variant="secondary"
+                                className="bg-cyan-500/20 text-cyan-200 hover:bg-cyan-500/30 cursor-pointer flex items-center gap-1 transition-all duration-200 hover:scale-105"
+                                onClick={() => removeCity(city)}
+                              >
+                                <MapPin className="w-3 h-3" />
+                                {city}
+                                <X className="w-3 h-3 ml-1" />
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Refresh Button */}
+                      <div className="mt-auto pt-4 flex justify-center">
+                        <Button
+                          onClick={() => refetch()}
+                          variant="outline"
+                          size="sm"
+                          className="bg-white/10 border-white/20 text-white hover:bg-white/20 transition-all duration-200"
+                        >
+                          <RefreshCw className="w-4 h-4 mr-2" />
+                          Refresh Weather
+                        </Button>
+                      </div>
+                    </>
+                  ) : (
+                    // Loading or No Weather State
+                    <div className="h-full flex items-center justify-center">
+                      <div className="text-center text-white/60">
+                        <Loader2 className="w-8 h-8 animate-spin mx-auto mb-2" />
+                        <p>Loading weather...</p>
+                      </div>
+                    </div>
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </CardContent>
       </Card>

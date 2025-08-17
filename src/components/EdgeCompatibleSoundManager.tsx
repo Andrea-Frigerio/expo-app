@@ -458,11 +458,9 @@ const EdgeCompatibleSoundManager: React.FC<EdgeCompatibleSoundManagerProps> = ({
   return (
     <div className="flex flex-col items-center gap-2">
       <Button
-        variant="tide"
-        size="default"
         onClick={toggleSound}
         disabled={isLoading}
-        className={`${className} transition-all duration-300 hover:scale-105 px-4 py-2 h-auto`}
+        className={`btn-journal group relative overflow-hidden ${className} px-4 py-2 h-auto`}
       >
         <div className="flex items-center space-x-2">
           {isLoading ? (
@@ -475,6 +473,12 @@ const EdgeCompatibleSoundManager: React.FC<EdgeCompatibleSoundManagerProps> = ({
           <span className={`text-sm font-medium ${isSoundEnabled ? (theme === 'dark' ? 'text-black' : 'text-white') : (theme === 'dark' ? 'text-black/70' : 'text-white/70')}`}>
             Ocean Sounds
           </span>
+        </div>
+        
+        {/* Floating particles */}
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-1/4 left-1/4 w-1 h-1 bg-white/60 rounded-full animate-ping"></div>
+          <div className="absolute bottom-1/4 right-1/4 w-1 h-1 bg-white/40 rounded-full animate-ping" style={{ animationDelay: '1s' }}></div>
         </div>
       </Button>
       

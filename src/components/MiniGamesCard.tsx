@@ -107,12 +107,12 @@ const MiniGamesCard: React.FC<MiniGamesCardProps> = ({ className = '' }) => {
           <div className="flex items-center gap-2">
             {currentGame.icon}
             <div className="flex-1">
-              <p className={`text-sm font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>
-                {currentGame.title}
-              </p>
-              <p className={`text-xs ${theme === 'dark' ? 'text-black/70' : 'text-white/70'} line-clamp-2`}>
-                {currentGame.description}
-              </p>
+                <p className={`text-sm font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>
+                  {currentGame.title}
+                </p>
+                              <p className={`text-xs ${theme === 'dark' ? 'text-black/70 font-semibold' : 'text-white/70 font-semibold'} line-clamp-2`}>
+                  {currentGame.description}
+                </p>
             </div>
             <div className="text-right text-xs">
               <Badge variant="secondary" className={`${getDifficultyColor(currentGame.difficulty)} text-xs px-2 py-1`}>
@@ -125,13 +125,13 @@ const MiniGamesCard: React.FC<MiniGamesCardProps> = ({ className = '' }) => {
           <div className="flex justify-between text-xs">
             <div className="flex items-center gap-1">
               <Target className="w-3 h-3 text-cyan-400" />
-              <span className={`${theme === 'dark' ? 'text-black/70' : 'text-white/70'}`}>
+              <span className={`${theme === 'dark' ? 'text-black/70 font-semibold' : 'text-white/70 font-semibold'}`}>
                 {oceanGames.length} games
               </span>
             </div>
             <div className="flex items-center gap-1">
               <Star className="w-3 h-3 text-yellow-400" />
-              <span className={`${theme === 'dark' ? 'text-black/70' : 'text-white/70'}`}>
+              <span className={`${theme === 'dark' ? 'text-black/70 font-semibold' : 'text-white/70 font-semibold'}`}>
                 {currentGame.points}
               </span>
             </div>
@@ -141,7 +141,14 @@ const MiniGamesCard: React.FC<MiniGamesCardProps> = ({ className = '' }) => {
           <div className="pt-2 border-t border-white/10 mt-auto">
             <div className="flex items-center gap-1">
               <Brain className="w-3 h-3 text-cyan-400" />
-              <Badge variant="secondary" className="bg-gradient-tide text-primary-foreground text-xs px-2 py-1">
+              <Badge 
+                variant="secondary" 
+                className={`text-xs px-2 py-1 transition-all duration-200 ${
+                  theme === 'dark' 
+                    ? 'bg-cyan-400/20 text-black hover:bg-cyan-400 hover:text-black' 
+                    : 'bg-purple-500/20 text-white hover:bg-purple-500 hover:text-white'
+                }`}
+              >
                 {getGameMood()}
               </Badge>
             </div>

@@ -40,7 +40,7 @@ interface MindfulMinutesProps {
 
 const MindfulMinutes: React.FC<MindfulMinutesProps> = ({ isOpen, onClose, activeTab = 'metrics', onTabChange }) => {
   const navigate = useNavigate();
-  const { theme } = useTheme();
+  const { theme, toggleTheme } = useTheme();
   const [currentActiveTab, setCurrentActiveTab] = useState<'metrics' | 'achievements' | 'actions'>(activeTab);
   
   // Update local state when prop changes
@@ -293,6 +293,24 @@ const MindfulMinutes: React.FC<MindfulMinutesProps> = ({ isOpen, onClose, active
                 </p>
               </div>
             </div>
+            
+            {/* Theme Toggle Button */}
+            <Button
+              onClick={toggleTheme}
+              variant="ghost"
+              size="icon"
+              className={`transition-colors ${
+                theme === 'dark' 
+                  ? 'bg-cyan-400 hover:bg-cyan-500' 
+                  : 'bg-purple-500 hover:bg-purple-600'
+              }`}
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-5 h-5 text-purple-600" />
+              ) : (
+                <Moon className="w-5 h-5 text-cyan-400" />
+              )}
+            </Button>
           </div>
         </div>
 
@@ -300,28 +318,63 @@ const MindfulMinutes: React.FC<MindfulMinutesProps> = ({ isOpen, onClose, active
         <div className="sticky top-0 z-20 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
           <div className="flex space-x-1 p-4">
             <Button
-              variant={currentActiveTab === 'metrics' ? 'default' : 'ghost'}
+              variant="ghost"
               onClick={() => handleTabChange('metrics')}
-              className={`${currentActiveTab === 'metrics' ? 'bg-cyan-500 text-white' : 'text-gray-600 dark:text-gray-300'}`}
+              className={`btn-journal group relative overflow-hidden ${
+                currentActiveTab === 'metrics' 
+                  ? 'bg-cyan-500 text-white' 
+                  : 'text-gray-600 dark:text-gray-300'
+              }`}
             >
-              <BarChart3 className="w-4 h-4 mr-2" />
-              Meditation Metrics
+              <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
+                theme === 'dark' 
+                  ? 'bg-gradient-to-r from-blue-600 to-cyan-600' 
+                  : 'bg-gradient-to-r from-blue-600 to-purple-600'
+              }`}></div>
+              <div className="relative flex items-center space-x-2">
+                <BarChart3 className={`w-4 h-4 mr-2 ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
+                <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>Meditation Metrics</span>
+              </div>
             </Button>
+            
             <Button
-              variant={currentActiveTab === 'achievements' ? 'default' : 'ghost'}
+              variant="ghost"
               onClick={() => handleTabChange('achievements')}
-              className={`${currentActiveTab === 'achievements' ? 'bg-purple-500 text-white' : 'text-gray-600 dark:text-gray-300'}`}
+              className={`btn-journal group relative overflow-hidden ${
+                currentActiveTab === 'achievements' 
+                  ? 'bg-purple-500 text-white' 
+                  : 'text-gray-600 dark:text-gray-300'
+              }`}
             >
-              <Trophy className="w-4 h-4 mr-2" />
-              Game Achievements
+              <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
+                theme === 'dark' 
+                  ? 'bg-gradient-to-r from-blue-600 to-cyan-600' 
+                  : 'bg-gradient-to-r from-blue-600 to-purple-600'
+              }`}></div>
+              <div className="relative flex items-center space-x-2">
+                <Trophy className={`w-4 h-4 mr-2 ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
+                <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>Game Achievements</span>
+              </div>
             </Button>
+            
             <Button
-              variant={currentActiveTab === 'actions' ? 'default' : 'ghost'}
+              variant="ghost"
               onClick={() => handleTabChange('actions')}
-              className={`${currentActiveTab === 'actions' ? 'bg-green-500 text-white' : 'text-gray-600 dark:text-gray-300'}`}
+              className={`btn-journal group relative overflow-hidden ${
+                currentActiveTab === 'actions' 
+                  ? 'bg-green-500 text-white' 
+                  : 'text-gray-600 dark:text-gray-300'
+              }`}
             >
-              <Zap className="w-4 h-4 mr-2" />
-              Quick Actions
+              <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
+                theme === 'dark' 
+                  ? 'bg-gradient-to-r from-blue-600 to-cyan-600' 
+                  : 'bg-gradient-to-r from-blue-600 to-purple-600'
+              }`}></div>
+              <div className="relative flex items-center space-x-2">
+                <Zap className={`w-4 h-4 mr-2 ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
+                <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>Quick Actions</span>
+              </div>
             </Button>
           </div>
         </div>

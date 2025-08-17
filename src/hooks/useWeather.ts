@@ -16,6 +16,7 @@ interface UseWeatherReturn {
   refetch: () => void;
   getWeatherByLocation: (lat: number, lon: number) => Promise<void>;
   getWeatherByCity: (city: string) => Promise<void>;
+  forceGPSRefresh: () => Promise<{ lat: number; lon: number }>;
 }
 
 // Cache utilities
@@ -74,6 +75,7 @@ export const useWeather = (options: UseWeatherOptions = {}): UseWeatherReturn =>
   const { lat, lon, city, autoFetch = true } = options;
   const [currentLocation, setCurrentLocation] = useState<{ lat: number; lon: number } | null>(null);
   const [selectedCity, setSelectedCity] = useState<string | null>(city || null);
+  const [isLocationLoading, setIsLocationLoading] = useState(false);
 
   // Get user's current location with better error handling
   const getCurrentLocation = useCallback((): Promise<{ lat: number; lon: number }> => {
@@ -106,7 +108,7 @@ export const useWeather = (options: UseWeatherOptions = {}): UseWeatherReturn =>
     });
   }, []);
 
-  // Query for current weather with comprehensive caching
+  // Query for current weather with comprehensive caching - NO AUTO REFRESH
   const {
     data: weather,
     isLoading,
@@ -118,7 +120,7 @@ export const useWeather = (options: UseWeatherOptions = {}): UseWeatherReturn =>
       // First, try to get cached weather data
       const cachedWeather = getCachedWeather();
       if (cachedWeather) {
-        console.log('Using cached weather data');
+        console.log('Using cached weather data (60 min cache)');
         return cachedWeather;
       }
 
@@ -136,7 +138,7 @@ export const useWeather = (options: UseWeatherOptions = {}): UseWeatherReturn =>
 
         // Cache the fresh weather data
         setCachedWeather(freshWeather);
-        console.log('Fetched and cached fresh weather data');
+        console.log('Fetched and cached fresh weather data (60 min cache)');
         
         return freshWeather;
       } catch (error) {
@@ -159,13 +161,14 @@ export const useWeather = (options: UseWeatherOptions = {}): UseWeatherReturn =>
       }
     },
     enabled: autoFetch && (!!currentLocation || !!selectedCity),
-    staleTime: CACHE_DURATION, // Use the same duration as cache
-    gcTime: CACHE_DURATION * 2, // Double the cache time for React Query
+    staleTime: CACHE_DURATION, // 60 minutes - data considered fresh
+    gcTime: CACHE_DURATION * 2, // 2 hours - keep in memory longer
     retry: 3, // Increased retries for better reliability
     retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000), // Exponential backoff
-    refetchOnWindowFocus: false, // Don't refetch on window focus
-    refetchOnMount: false, // Don't refetch on mount if we have cached data
-    refetchOnReconnect: false, // Don't refetch on reconnect
+    refetchOnWindowFocus: false, // NO auto-refresh on window focus
+    refetchOnMount: false, // NO auto-refresh on mount if we have cached data
+    refetchOnReconnect: false, // NO auto-refresh on reconnect
+    refetchInterval: false, // NO automatic polling
   });
 
   // Initialize location with better fallback handling
@@ -175,6 +178,8 @@ export const useWeather = (options: UseWeatherOptions = {}): UseWeatherReturn =>
         if (lat && lon) {
           setCurrentLocation({ lat, lon });
         } else if (autoFetch && !selectedCity) {
+          setIsLocationLoading(true);
+          
           // Check if we have cached location in localStorage
           const cachedLocation = localStorage.getItem(CACHE_KEYS.LOCATION);
           if (cachedLocation) {
@@ -184,6 +189,7 @@ export const useWeather = (options: UseWeatherOptions = {}): UseWeatherReturn =>
               
               if (!isExpired) {
                 setCurrentLocation({ lat: cachedLat, lon: cachedLon });
+                setIsLocationLoading(false);
                 return;
               }
             } catch (e) {
@@ -199,9 +205,12 @@ export const useWeather = (options: UseWeatherOptions = {}): UseWeatherReturn =>
             ...location,
             timestamp: Date.now()
           }));
+          
+          setIsLocationLoading(false);
         }
       } catch (error) {
         console.error('Failed to get location:', error);
+        setIsLocationLoading(false);
         
         // Try to use cached location even if expired
         const cachedLocation = localStorage.getItem(CACHE_KEYS.LOCATION);
@@ -230,6 +239,33 @@ export const useWeather = (options: UseWeatherOptions = {}): UseWeatherReturn =>
 
     initializeLocation();
   }, [lat, lon, selectedCity, autoFetch, getCurrentLocation]);
+
+  // Refresh location when page becomes visible (reload scenario)
+  useEffect(() => {
+    const handleVisibilityChange = async () => {
+      if (document.visibilityState === 'visible' && autoFetch && !selectedCity && !currentLocation) {
+        console.log('Page became visible, refreshing location...');
+        setIsLocationLoading(true);
+        try {
+          const location = await getCurrentLocation();
+          setCurrentLocation(location);
+          
+          // Cache the fresh location
+          localStorage.setItem(CACHE_KEYS.LOCATION, JSON.stringify({
+            ...location,
+            timestamp: Date.now()
+          }));
+        } catch (error) {
+          console.error('Failed to refresh location on visibility change:', error);
+        } finally {
+          setIsLocationLoading(false);
+        }
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, [autoFetch, selectedCity, currentLocation, getCurrentLocation]);
 
   const getWeatherByLocation = useCallback(async (lat: number, lon: number) => {
     setCurrentLocation({ lat, lon });
@@ -263,13 +299,44 @@ export const useWeather = (options: UseWeatherOptions = {}): UseWeatherReturn =>
     refetch();
   }, [refetch]);
 
+  // Force GPS refresh for current location
+  const forceGPSRefresh = useCallback(async () => {
+    if (!navigator.geolocation) {
+      throw new Error('Geolocation not supported');
+    }
+
+    return new Promise<{ lat: number; lon: number }>((resolve, reject) => {
+      const timeoutId = setTimeout(() => {
+        reject(new Error('GPS refresh timed out'));
+      }, 10000);
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          clearTimeout(timeoutId);
+          const { latitude, longitude } = position.coords;
+          resolve({ lat: latitude, lon: longitude });
+        },
+        (error) => {
+          clearTimeout(timeoutId);
+          reject(new Error(`GPS error: ${error.message}`));
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0 // Force fresh location
+        }
+      );
+    });
+  }, []);
+
   return {
     weather: weather || null,
-    isLoading,
+    isLoading: isLoading || isLocationLoading,
     error: error ? (error as Error).message : null,
     refetch: enhancedRefetch,
     getWeatherByLocation,
     getWeatherByCity,
+    forceGPSRefresh,
   };
 };
 

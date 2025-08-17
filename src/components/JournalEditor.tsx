@@ -112,7 +112,9 @@ const JournalEditor: React.FC<JournalEditorProps> = ({
       <div className="text-center mb-6">
         <div className="text-4xl mb-2">{moodConfig.emoji}</div>
         <h2 className={`text-2xl font-bold mb-2 transition-colors duration-300 ${
-          theme === 'dark' ? 'text-cyan-400' : 'text-black'
+          theme === 'dark' 
+            ? (mood === 'calm' || mood === 'energized' || mood === 'stormy' || mood === 'numb' || mood === 'joyful' || mood === 'misty' ? 'text-purple-600' : 'text-black')
+            : (mood === 'calm' ? 'text-cyan-400' : 'text-cyan-400')
         }`}>
           {mood === 'calm' && 'Calm Bay'}
           {mood === 'energized' && 'Rolling Waves'}
@@ -122,7 +124,9 @@ const JournalEditor: React.FC<JournalEditorProps> = ({
           {mood === 'misty' && 'Misty Horizon'}
         </h2>
         <p className={`transition-colors duration-300 ${
-          theme === 'dark' ? 'text-cyan-400/70' : 'text-black/70'
+          theme === 'dark' 
+            ? (mood === 'calm' || mood === 'energized' || mood === 'stormy' || mood === 'numb' || mood === 'joyful' || mood === 'misty' ? 'text-purple-600/70' : 'text-black/70')
+            : (mood === 'calm' ? 'text-cyan-400/70' : 'text-cyan-400/70')
         }`}>{moodConfig.description}</p>
       </div>
 
@@ -138,12 +142,12 @@ const JournalEditor: React.FC<JournalEditorProps> = ({
              <div className={`mb-6 p-4 rounded-xl border transition-all duration-300 ${
                theme === 'dark'
                  ? 'bg-gradient-to-r from-blue-900/50 to-blue-800/50 border-blue-700/50'
-                 : 'bg-gradient-to-r from-purple-50 to-purple-100 border-purple-200'
+                 : 'bg-white/10 backdrop-blur-sm border-white/20'
              }`}>
                <div className="flex items-center justify-between">
                  <div className="flex items-center space-x-3">
                    <span className={`text-sm font-medium mr-2 transition-colors duration-300 ${
-                     theme === 'dark' ? 'text-cyan-400/70' : 'text-black/70'
+                     theme === 'dark' ? 'text-cyan-400/70' : 'text-purple-600/70'
                    }`}>Font:</span>
                                        <div className="flex items-center space-x-2">
                       {fontOptions.map((font) => (
@@ -155,9 +159,13 @@ const JournalEditor: React.FC<JournalEditorProps> = ({
                           }`}
                           title={font.description}
                         >
-                          <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                          <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
+                            theme === 'dark' 
+                              ? 'bg-gradient-to-r from-blue-600 to-cyan-600' 
+                              : 'bg-gradient-to-r from-blue-600 to-purple-600'
+                          }`}></div>
                           <div className="relative flex items-center space-x-2">
-                            <span className={`font-semibold text-black ${font.className}`}>{font.label}</span>
+                            <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'} ${font.className}`}>{font.label}</span>
                           </div>
                           
                           {/* Floating particles */}
@@ -172,7 +180,7 @@ const JournalEditor: React.FC<JournalEditorProps> = ({
                  
                  <div className="flex items-center space-x-3">
                    <span className={`text-sm font-medium mr-2 transition-colors duration-300 ${
-                     theme === 'dark' ? 'text-cyan-400/70' : 'text-black/70'
+                     theme === 'dark' ? 'text-cyan-400/70' : 'text-purple-600/70'
                    }`}>Style:</span>
                    <div className="flex items-center space-x-2">
                      <Button
@@ -180,9 +188,13 @@ const JournalEditor: React.FC<JournalEditorProps> = ({
                        className="btn-journal group relative overflow-hidden"
                        title="Bold text"
                      >
-                       <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                       <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
+                         theme === 'dark' 
+                           ? 'bg-gradient-to-r from-blue-600 to-cyan-600' 
+                           : 'bg-gradient-to-r from-blue-600 to-purple-600'
+                       }`}></div>
                        <div className="relative flex items-center space-x-2">
-                         <span className="font-semibold text-black font-bold">B</span>
+                         <span className={`font-semibold font-bold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>B</span>
                        </div>
                        
                        {/* Floating particles */}
@@ -196,9 +208,13 @@ const JournalEditor: React.FC<JournalEditorProps> = ({
                        className="btn-journal group relative overflow-hidden"
                        title="Italic text"
                      >
-                       <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                       <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
+                         theme === 'dark' 
+                           ? 'bg-gradient-to-r from-blue-600 to-cyan-600' 
+                           : 'bg-gradient-to-r from-blue-600 to-purple-600'
+                       }`}></div>
                        <div className="relative flex items-center space-x-2">
-                         <span className="font-semibold text-black italic">I</span>
+                         <span className={`font-semibold italic ${theme === 'dark' ? 'text-black' : 'text-white'}`}>I</span>
                        </div>
                        
                        {/* Floating particles */}
@@ -212,9 +228,13 @@ const JournalEditor: React.FC<JournalEditorProps> = ({
                        className="btn-journal group relative overflow-hidden"
                        title="List item"
                      >
-                       <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                       <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
+                         theme === 'dark' 
+                           ? 'bg-gradient-to-r from-blue-600 to-cyan-600' 
+                           : 'bg-gradient-to-r from-blue-600 to-purple-600'
+                       }`}></div>
                        <div className="relative flex items-center space-x-2">
-                         <span className="font-semibold text-black">•</span>
+                         <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>•</span>
                        </div>
                        
                        {/* Floating particles */}
@@ -239,7 +259,7 @@ const JournalEditor: React.FC<JournalEditorProps> = ({
                   className={`w-full h-full resize-none border-0 bg-transparent text-lg leading-relaxed focus:outline-none focus:ring-0 transition-colors duration-300 ${getFontClass()} ${
                     theme === 'dark'
                       ? 'text-cyan-400 placeholder-cyan-400/50'
-                      : 'text-black placeholder-black/50'
+                      : 'text-purple-600 placeholder-purple-600/50'
                   }`}
                   style={{ minHeight: '300px' }}
                 />
@@ -258,7 +278,7 @@ const JournalEditor: React.FC<JournalEditorProps> = ({
                       className={`block w-full text-left px-3 py-2 rounded text-sm transition-colors duration-300 ${
                         theme === 'dark'
                           ? 'hover:bg-blue-700/50 text-cyan-400'
-                          : 'hover:bg-purple-100 text-black'
+                          : 'hover:bg-purple-100 text-purple-600'
                       }`}
                     >
                       <Sparkles className="inline w-4 h-4 mr-2 text-yellow-500" />
@@ -278,12 +298,12 @@ const JournalEditor: React.FC<JournalEditorProps> = ({
                   <div className={`text-sm px-3 py-1 rounded-full transition-all duration-300 ${
                     theme === 'dark'
                       ? 'text-cyan-400/70 bg-blue-900/50'
-                      : 'text-black/70 bg-purple-100'
+                      : 'text-purple-600/70 bg-purple-100'
                   }`}>
                     {content.length} characters
                   </div>
                   <div className={`text-xs transition-colors duration-300 ${
-                    theme === 'dark' ? 'text-cyan-400/50' : 'text-black/50'
+                    theme === 'dark' ? 'text-cyan-400/50' : 'text-purple-600/50'
                   }`}>
                     Press Ctrl+S to save
                   </div>
@@ -292,7 +312,11 @@ const JournalEditor: React.FC<JournalEditorProps> = ({
                 <Button
                   onClick={onSave}
                   disabled={!content.trim()}
-                  className="bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white px-8 py-3 rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 font-semibold"
+                  className={`px-8 py-3 rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 font-semibold ${
+                    theme === 'dark'
+                      ? 'bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-600 hover:to-cyan-700 text-white'
+                      : 'bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white'
+                  }`}
                 >
                   <MessageCircle className="w-5 h-5 mr-3" />
                   Bottle This Thought 🫧

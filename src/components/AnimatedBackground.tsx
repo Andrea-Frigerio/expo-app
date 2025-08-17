@@ -35,19 +35,19 @@ const AnimatedBackground: React.FC = () => {
 
     // Color palette based on theme
     const getColors = () => {
-      if (theme === 'dark') {
-        return [
-          'rgba(139, 92, 246, 0.6)', // Purple (your existing purple)
-          'rgba(139, 92, 246, 0.4)',
-          'rgba(139, 92, 246, 0.2)',
-        ];
-      } else {
-        return [
-          'rgba(0, 206, 209, 0.6)', // Turquoise (your existing turquoise)
-          'rgba(0, 206, 209, 0.4)',
-          'rgba(0, 206, 209, 0.2)',
-        ];
-      }
+          if (theme === 'dark') {
+      return [
+        'rgba(0, 206, 209, 0.6)', // Cyan for dark mode (matches the gradient)
+        'rgba(139, 92, 246, 0.4)', // Purple for dark mode
+        'rgba(59, 130, 246, 0.3)', // Blue for dark mode
+      ];
+    } else {
+      return [
+        'rgba(6, 182, 212, 0.6)', // Cyan-400 for light mode (matches OceanBackground)
+        'rgba(139, 92, 246, 0.4)', // Purple-400 for light mode (matches OceanBackground)
+        'rgba(5, 150, 105, 0.3)', // Emerald-500 for light mode (matches OceanBackground)
+      ];
+    }
     };
 
     // Initialize particles
@@ -55,14 +55,14 @@ const AnimatedBackground: React.FC = () => {
       particles.length = 0;
       const colors = getColors();
       
-      for (let i = 0; i < 50; i++) {
+      for (let i = 0; i < (theme === 'dark' ? 50 : 25); i++) {
         particles.push({
           x: Math.random() * canvas.width,
           y: Math.random() * canvas.height,
-          vx: (Math.random() - 0.5) * 0.5,
-          vy: (Math.random() - 0.5) * 0.5,
-          size: Math.random() * 3 + 1,
-          opacity: Math.random() * 0.5 + 0.1,
+          vx: (Math.random() - 0.5) * (theme === 'dark' ? 0.5 : 0.2),
+          vy: (Math.random() - 0.5) * (theme === 'dark' ? 0.5 : 0.2),
+          size: Math.random() * (theme === 'dark' ? 3 : 1.5) + (theme === 'dark' ? 1 : 1),
+          opacity: Math.random() * (theme === 'dark' ? 0.5 : 0.3) + (theme === 'dark' ? 0.1 : 0.15),
           color: colors[Math.floor(Math.random() * colors.length)]
         });
       }
@@ -99,13 +99,13 @@ const AnimatedBackground: React.FC = () => {
           const dy = particle.y - otherParticle.y;
           const distance = Math.sqrt(dx * dx + dy * dy);
           
-          if (distance < 100) {
+          if (distance < (theme === 'dark' ? 100 : 80)) {
             ctx.beginPath();
             ctx.moveTo(particle.x, particle.y);
             ctx.lineTo(otherParticle.x, otherParticle.y);
             ctx.strokeStyle = particle.color;
-            ctx.globalAlpha = (100 - distance) / 100 * 0.1;
-            ctx.lineWidth = 1;
+            ctx.globalAlpha = (100 - distance) / 100 * (theme === 'dark' ? 0.1 : 0.08);
+            ctx.lineWidth = theme === 'dark' ? 1 : 0.8;
             ctx.stroke();
           }
         });
@@ -132,7 +132,7 @@ const AnimatedBackground: React.FC = () => {
     <canvas
       ref={canvasRef}
       className="fixed inset-0 pointer-events-none z-0"
-      style={{ opacity: 0.3 }}
+      style={{ opacity: theme === 'dark' ? 0.3 : 0.15 }}
     />
   );
 };

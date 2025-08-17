@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ArrowLeft, Waves, Eye, EyeOff } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useAuth } from "@/contexts/AuthContext";
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -18,9 +19,11 @@ const Auth = () => {
     password: "",
     confirmPassword: "",
   });
+  const [rememberMe, setRememberMe] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
   const { theme } = useTheme();
+  const { login } = useAuth();
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData(prev => ({
@@ -53,7 +56,8 @@ const Auth = () => {
         : "Welcome to your MindTide journey.",
     });
     
-    // Navigate to dashboard with smoother transition
+    // Set login state and navigate to dashboard
+    login(rememberMe);
     setTimeout(() => {
       navigate("/dashboard");
     }, 1500);
@@ -93,14 +97,14 @@ const Auth = () => {
                 <TabsTrigger 
                   value="login" 
                   onClick={() => setIsLogin(true)}
-                  className="data-[state=active]:bg-mindTurquoise data-[state=active]:text-white hover:bg-mindTurquoise/50 hover:text-white transition-colors"
+                  className="data-[state=active]:bg-mindTurquoise data-[state=active]:text-white hover:bg-mindTurquoise/50 hover:text-white transition-colors text-white/80 data-[state=inactive]:text-white/80"
                 >
                   Login
                 </TabsTrigger>
                 <TabsTrigger 
                   value="signup" 
                   onClick={() => setIsLogin(false)}
-                  className="data-[state=active]:bg-purple-600 data-[state=active]:text-white data-[state=active]:border-purple-500 hover:bg-purple-600/50 hover:text-white transition-colors"
+                  className="data-[state=active]:bg-purple-600 data-[state=active]:text-white data-[state=active]:border-purple-500 hover:bg-purple-600 hover:text-white transition-colors text-purple-300 data-[state=inactive]:text-purple-300 hover:bg-purple-600/90"
                 >
                   Sign Up
                 </TabsTrigger>
@@ -153,6 +157,25 @@ const Auth = () => {
                     )}
                   </Button>
                 </div>
+              </div>
+
+              {/* Remember Me Checkbox */}
+              <div className="space-y-2">
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="checkbox"
+                    id="rememberMe"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    className="w-4 h-4 text-purple-600 bg-input/50 border-border/50 rounded focus:ring-purple-500 focus:ring-2"
+                  />
+                  <Label htmlFor="rememberMe" className="text-white text-sm cursor-pointer">
+                    Remember me
+                  </Label>
+                </div>
+                <p className="text-xs text-white/60 ml-6">
+                  Stay logged in on this device for 30 days
+                </p>
               </div>
 
               {/* Confirm Password Field (Sign Up Only) */}

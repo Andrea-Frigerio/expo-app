@@ -7,13 +7,25 @@ import { ChevronDown, Compass, BookOpen, Gamepad2, Quote, Palette, Sparkles, Bar
 import MindTideLogo from '@/components/MindTideLogo';
 import ThemeToggle from '@/components/ThemeToggle';
 import { useTheme } from '@/contexts/ThemeContext';
+import { useAuth } from '@/contexts/AuthContext';
+import { useToast } from '@/hooks/use-toast';
 import HorizontalCardCarousel from '@/components/HorizontalCardCarousel';
 
 const Index = () => {
   const { theme } = useTheme();
+  const { isLoggedIn, logout } = useAuth();
+  const { toast } = useToast();
   
   const scrollToFeatures = () => {
     document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleLogout = () => {
+    logout();
+    toast({
+      title: "Logged out successfully",
+      description: "You have been logged out. Come back soon!",
+    });
   };
 
   return (
@@ -92,15 +104,26 @@ const Index = () => {
                   <div className="absolute bottom-1/4 right-1/4 w-1 h-1 bg-white/40 rounded-full animate-ping" style={{ animationDelay: '1s' }}></div>
                 </div>
               </Button>
-              <ThemeToggle size="sm" />
-              <Button 
-                variant="tide" 
-                size="sm"
-                onClick={() => window.location.href = '/auth'}
-                className="ml-2"
+              
+              <Button
+                onClick={isLoggedIn ? handleLogout : () => window.location.href = '/auth'}
+                className="btn-journal group relative overflow-hidden"
               >
-                Login
+                <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div className="relative z-10">
+                  <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>
+                    {isLoggedIn ? 'Logout' : 'Login'}
+                  </span>
+                </div>
+                
+                {/* Floating particles */}
+                <div className="absolute inset-0 pointer-events-none">
+                  <div className="absolute top-1/4 left-1/4 w-1 h-1 bg-white/60 rounded-full animate-ping"></div>
+                  <div className="absolute bottom-1/4 right-1/4 w-1 h-1 bg-white/40 rounded-full animate-ping" style={{ animationDelay: '1s' }}></div>
+                </div>
               </Button>
+              
+              <ThemeToggle size="sm" />
             </div>
           </div>
         </div>

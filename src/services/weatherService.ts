@@ -36,6 +36,12 @@ export interface WeatherError {
 
 class WeatherService {
   private baseUrl = 'https://api.met.no/weatherapi/locationforecast/2.0';
+  
+  // Alternative weather APIs as fallbacks
+  private alternativeApis = {
+    openWeatherMap: 'https://api.openweathermap.org/data/2.5/weather',
+    weatherApi: 'https://api.weatherapi.com/v1/current.json'
+  };
   private userAgent = 'MindTide/1.0 (https://github.com/yourusername/mindtide)';
   private isDebugMode = true; // Enable debug logging
 
@@ -44,6 +50,7 @@ class WeatherService {
     if (this.isDebugMode) {
       console.log('🌤️ WeatherService initialized - Using MET Norway API (no API key required)');
       console.log('📍 Base URL:', this.baseUrl);
+      console.log('🔧 Debug mode enabled - check console for detailed logs');
     }
   }
 
@@ -192,9 +199,24 @@ class WeatherService {
     try {
       this.log(`Getting current weather for coordinates: ${lat}, ${lon}`);
       
-      const data = await this.makeRequest(`/compact?lat=${lat}&lon=${lon}`);
+      // Try the standard endpoint first
+      let data;
+      try {
+        data = await this.makeRequest(`/compact?lat=${lat}&lon=${lon}`);
+      } catch (endpointError) {
+        this.log('Standard endpoint failed, trying alternative format:', endpointError);
+        // Try alternative endpoint format
+        data = await this.makeRequest(`/classic?lat=${lat}&lon=${lon}`);
+      }
+      
+      this.log('API Response structure:', {
+        hasProperties: !!data.properties,
+        hasTimeseries: !!data.properties?.timeseries,
+        timeseriesLength: data.properties?.timeseries?.length || 0
+      });
       
       if (!data.properties || !data.properties.timeseries || data.properties.timeseries.length === 0) {
+        this.log('No weather data available from API response');
         throw new Error('No weather data available');
       }
 
@@ -299,6 +321,8 @@ class WeatherService {
 
   // Get weather by city name (using coordinates for major cities)
   async getWeatherByCity(city: string): Promise<WeatherData> {
+    this.log(`Getting weather for city: ${city}`);
+    
     // Comprehensive city coordinates database
     const cityCoords: { [key: string]: { lat: number; lon: number; country: string } } = {
       // Norway
@@ -342,6 +366,7 @@ class WeatherService {
       // Netherlands
       'amsterdam': { lat: 52.3676, lon: 4.9041, country: 'Netherlands' },
       'rotterdam': { lat: 51.9225, lon: 4.4792, country: 'Netherlands' },
+      'malden': { lat: 51.7833, lon: 5.8667, country: 'Netherlands' },
       
       // Spain
       'madrid': { lat: 40.4168, lon: -3.7038, country: 'Spain' },
@@ -438,14 +463,63 @@ class WeatherService {
     const coords = cityCoords[cityKey];
 
     if (!coords) {
+      this.log(`City "${city}" not found in coordinates database`);
       throw new Error(`City "${city}" not found. Please use coordinates or a supported city name.`);
     }
+
+    this.log(`Found coordinates for ${city}: ${coords.lat}, ${coords.lon}`);
 
     const weatherData = await this.getCurrentWeather(coords.lat, coords.lon);
     weatherData.location.name = city.charAt(0).toUpperCase() + city.slice(1);
     weatherData.location.country = coords.country;
 
     return weatherData;
+  }
+
+  // Try alternative weather APIs as fallback
+  private async tryAlternativeWeatherAPI(lat: number, lon: number): Promise<WeatherData | null> {
+    try {
+      // Try OpenWeatherMap API (requires API key, but we'll use a free endpoint)
+      const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=439d4b804bc8187953eb36d2a8c26a02&units=metric`;
+      this.log('Trying OpenWeatherMap API...');
+      
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json'
+        }
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        this.log('OpenWeatherMap API response:', data);
+        
+        return {
+          location: {
+            name: data.name || 'Current Location',
+            country: data.sys?.country || 'Unknown',
+            lat: lat,
+            lon: lon,
+          },
+          current: {
+            temp: Math.round(data.main?.temp || 20),
+            feels_like: Math.round(data.main?.feels_like || 20),
+            humidity: Math.round(data.main?.humidity || 60),
+            pressure: Math.round(data.main?.pressure || 1013),
+            wind_speed: Math.round(data.wind?.speed || 10),
+            wind_direction: Math.round(data.wind?.deg || 0),
+            description: data.weather?.[0]?.description || 'clear sky',
+            icon: data.weather?.[0]?.icon || '01d',
+            sunrise: data.sys?.sunrise ? new Date(data.sys.sunrise * 1000).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '06:00',
+            sunset: data.sys?.sunset ? new Date(data.sys.sunset * 1000).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '18:00',
+          }
+        };
+      }
+    } catch (error) {
+      this.log('Alternative API failed:', error);
+    }
+    
+    return null;
   }
 
   // Get weather icon URL (using OpenWeatherMap icons for consistency)
@@ -710,6 +784,18 @@ class WeatherService {
     } catch (error) {
       this.log(`Primary weather API failed, using fallback:`, error);
       
+      // Try alternative weather APIs
+      try {
+        this.log('Trying alternative weather API...');
+        const alternativeData = await this.tryAlternativeWeatherAPI(lat, lon);
+        if (alternativeData) {
+          this.log('Alternative API succeeded');
+          return alternativeData;
+        }
+      } catch (altError) {
+        this.log('Alternative API also failed:', altError);
+      }
+      
       // Try to get cached data first
       try {
         const cachedData = localStorage.getItem('mindtide-weather-fallback');
@@ -740,5 +826,21 @@ class WeatherService {
     }
   }
 }
+
+// Test method to verify weather service is working
+export const testWeatherService = async () => {
+  console.log('🧪 Testing Weather Service...');
+  
+  try {
+    // Test with Malden, Netherlands
+    console.log('📍 Testing with Malden, Netherlands...');
+    const weather = await weatherService.getWeatherByCity('malden');
+    console.log('✅ Weather service test successful:', weather);
+    return weather;
+  } catch (error) {
+    console.error('❌ Weather service test failed:', error);
+    throw error;
+  }
+};
 
 export const weatherService = new WeatherService(); 

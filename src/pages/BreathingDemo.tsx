@@ -139,7 +139,11 @@ const BreathingDemo = () => {
                   onClick={handleStart}
                   className="btn-journal group relative overflow-hidden"
                 >
-                  <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                  <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
+                    theme === 'dark' 
+                      ? 'bg-gradient-to-r from-blue-600 to-cyan-600' 
+                      : 'bg-gradient-to-r from-blue-600 to-purple-600'
+                  }`}></div>
                   <div className="relative flex items-center space-x-2">
                     <Play className={`w-5 h-5 ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
                     <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>Start Breathing</span>
@@ -151,7 +155,11 @@ const BreathingDemo = () => {
                     onClick={handleStop}
                     className="btn-journal group relative overflow-hidden"
                   >
-                    <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
+                      theme === 'dark' 
+                        ? 'bg-gradient-to-r from-blue-600 to-cyan-600' 
+                        : 'bg-gradient-to-r from-blue-600 to-purple-600'
+                    }`}></div>
                     <div className="relative flex items-center space-x-2">
                       <Pause className={`w-5 h-5 ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
                       <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>Pause</span>
@@ -161,7 +169,11 @@ const BreathingDemo = () => {
                     onClick={handleReset}
                     className="btn-journal group relative overflow-hidden"
                   >
-                    <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
+                      theme === 'dark' 
+                        ? 'bg-gradient-to-r from-blue-600 to-cyan-600' 
+                        : 'bg-gradient-to-r from-blue-600 to-purple-600'
+                    }`}></div>
                     <div className="relative flex items-center space-x-2">
                       <RotateCcw className={`w-5 h-5 ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
                       <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>Reset</span>

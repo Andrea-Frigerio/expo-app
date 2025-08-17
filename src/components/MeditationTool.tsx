@@ -1671,8 +1671,9 @@ const MeditationTool: React.FC = () => {
             <h3 className={`text-lg font-semibold text-center ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'}`}>
               Choose Session Duration
             </h3>
-            <div className="grid grid-cols-3 md:grid-cols-6 gap-4">
-              {timeOptions.map((minutes) => (
+            <div className="flex justify-center">
+              <div className="grid grid-cols-3 md:grid-cols-5 gap-4">
+                {timeOptions.map((minutes) => (
                 <Button
                   key={minutes}
                   onClick={() => handleTimeSelect(minutes)}
@@ -1696,7 +1697,8 @@ const MeditationTool: React.FC = () => {
                   </div>
                 </Button>
               ))}
-            </div>
+                </div>
+              </div>
             {selectedTime && (
               <p className={`text-base font-medium text-center ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'}`}>
                               {selectedTime === 1 ? 'Quick 60-second reset for instant calm' :

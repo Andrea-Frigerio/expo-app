@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Calendar, Clock, Filter, BookOpen, X } from 'lucide-react';
 import { JournalEntry, MoodType } from './JournalModal';
+import { useTheme } from '@/contexts/ThemeContext';
 
 interface JournalHistoryProps {
   entries: JournalEntry[];
@@ -16,14 +17,15 @@ const JournalHistory: React.FC<JournalHistoryProps> = ({
   onFilterChange
 }) => {
   const [selectedEntry, setSelectedEntry] = useState<JournalEntry | null>(null);
+  const { theme } = useTheme();
 
   const moodConfigs = {
-    calm: { emoji: '🌤', color: 'from-purple-200 to-purple-300' },
-    energized: { emoji: '🌊', color: 'from-purple-300 to-purple-400' },
-    stormy: { emoji: '🌪', color: 'from-purple-400 to-purple-500' },
-    numb: { emoji: '🧊', color: 'from-purple-100 to-purple-200' },
-    joyful: { emoji: '🌈', color: 'from-purple-300 to-purple-400' },
-    misty: { emoji: '🌫', color: 'from-purple-150 to-purple-250' }
+      calm: { emoji: '🌤', color: 'from-cyan-200 to-cyan-300' },
+  energized: { emoji: '🌊', color: 'from-cyan-300 to-cyan-400' },
+  stormy: { emoji: '🌪', color: 'from-cyan-400 to-cyan-500' },
+  numb: { emoji: '🧊', color: 'from-cyan-100 to-cyan-200' },
+  joyful: { emoji: '🌈', color: 'from-cyan-300 to-cyan-400' },
+  misty: { emoji: '🌫', color: 'from-cyan-150 to-cyan-250' }
   };
 
   const filteredEntries = entries.filter(entry => 
@@ -58,22 +60,28 @@ const JournalHistory: React.FC<JournalHistoryProps> = ({
     <div className="h-full flex flex-col">
       {/* Header */}
       <div className="text-center mb-6">
-        <h1 className="text-3xl font-bold text-black mb-2 flex items-center justify-center">
-          <BookOpen className="w-8 h-8 mr-3 text-cyan-400" />
+        <h1 className={`text-3xl font-bold mb-2 flex items-center justify-center ${
+          theme === 'dark' ? 'text-cyan-400' : 'text-purple-600'
+        }`}>
+          <BookOpen className={`w-8 h-8 mr-3 ${
+            theme === 'dark' ? 'text-purple-600' : 'text-cyan-400'
+          }`} />
           Bottled Entries
         </h1>
-        <p className="text-black/70">
+        <p className={`font-bold ${
+          theme === 'dark' ? 'text-black/70' : 'text-white'
+        }`}>
           Your thoughts preserved in time, like messages in bottles
         </p>
       </div>
 
       {/* Mood Filter */}
       <div className="mb-8">
-        <div className="bg-white/80 backdrop-blur-sm rounded-xl p-4 border border-purple-200">
+        <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20">
           <div className="flex items-center justify-center space-x-4">
             <div className="flex items-center space-x-2">
-              <Filter className="w-5 h-5 text-black/70" />
-              <span className="text-black/70 font-medium">Filter by mood:</span>
+              <Filter className={`w-5 h-5 ${theme === 'dark' ? 'text-black/70' : 'text-purple-600/70'}`} />
+              <span className={`${theme === 'dark' ? 'text-black/70' : 'text-purple-600/70'} font-medium`}>Filter by mood:</span>
             </div>
             
             <div className="flex items-center space-x-3">
@@ -81,7 +89,9 @@ const JournalHistory: React.FC<JournalHistoryProps> = ({
                 variant={filteredMood === 'all' ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => onFilterChange('all')}
-                className="rounded-full px-4 py-2"
+                className={`rounded-full px-4 py-2 ${
+                  theme === 'dark' ? (filteredMood === 'all' ? 'bg-blue-600 text-black hover:bg-blue-600' : 'text-cyan-400 hover:bg-white/10') : (filteredMood === 'all' ? 'text-white' : 'text-purple-600')
+                }`}
               >
                 All
               </Button>
@@ -92,7 +102,9 @@ const JournalHistory: React.FC<JournalHistoryProps> = ({
                   variant={filteredMood === mood ? 'default' : 'outline'}
                   size="sm"
                   onClick={() => onFilterChange(mood as MoodType)}
-                  className="rounded-full px-4 py-2 hover:scale-105 transition-transform"
+                  className={`rounded-full px-4 py-2 hover:scale-105 transition-transform ${
+                    theme === 'dark' ? (filteredMood === mood ? 'bg-blue-600 text-black hover:bg-blue-600' : 'text-cyan-400 hover:bg-white/10') : (filteredMood === mood ? 'text-white' : 'text-purple-600')
+                  }`}
                 >
                   <span className="mr-2">{config.emoji}</span>
                   {mood.charAt(0).toUpperCase() + mood.slice(1)}
@@ -106,15 +118,19 @@ const JournalHistory: React.FC<JournalHistoryProps> = ({
       {/* Entries Timeline */}
       <div className="flex-1 overflow-y-auto">
         {filteredEntries.length === 0 ? (
-          <div className="text-center py-12">
-            <div className="text-6xl mb-4">🫧</div>
-            <h3 className="text-xl font-semibold text-black/70 mb-2">
-              No bottled thoughts yet
-            </h3>
-            <p className="text-black/50">
-              Start journaling to see your entries here
-            </p>
-          </div>
+                                             <div className="text-center py-12">
+               <div className="text-6xl mb-4">🫧</div>
+               <h3 className={`text-xl font-semibold mb-2 ${
+                 theme === 'dark' ? 'text-black/70' : 'text-white'
+               }`}>
+                 No bottled thoughts yet
+               </h3>
+               <p className={`font-bold ${
+                 theme === 'dark' ? 'text-black/50' : 'text-white/70'
+               }`}>
+                 Start journaling to see your entries here
+               </p>
+             </div>
         ) : (
           <div className="space-y-4">
             {filteredEntries.map((entry) => {
@@ -130,10 +146,14 @@ const JournalHistory: React.FC<JournalHistoryProps> = ({
                       <div className="flex items-center space-x-3">
                         <div className="text-2xl">{config.emoji}</div>
                         <div>
-                          <CardTitle className="text-black text-lg">
+                          <CardTitle className={`text-lg ${
+                            theme === 'dark' ? 'text-black' : 'text-purple-600'
+                          }`}>
                             {entry.title || 'Untitled Entry'}
                           </CardTitle>
-                          <div className="flex items-center space-x-4 text-sm text-black/70">
+                          <div className={`flex items-center space-x-4 text-sm ${
+                            theme === 'dark' ? 'text-black/70' : 'text-purple-600/70'
+                          }`}>
                             <div className="flex items-center">
                               <Calendar className="w-4 h-4 mr-1" />
                               {formatDate(entry.timestamp)}
@@ -146,14 +166,18 @@ const JournalHistory: React.FC<JournalHistoryProps> = ({
                         </div>
                       </div>
                       
-                      <div className="text-sm text-black/70 bg-white/20 px-3 py-1 rounded-full">
+                      <div className={`text-sm bg-white/20 px-3 py-1 rounded-full ${
+                        theme === 'dark' ? 'text-black/70' : 'text-purple-600/70'
+                      }`}>
                         {entry.content.length} chars
                       </div>
                     </div>
                   </CardHeader>
                   
                   <CardContent className="pt-0">
-                    <p className="text-black/80 line-clamp-3">
+                    <p className={`line-clamp-3 ${
+                      theme === 'dark' ? 'text-black/80' : 'text-purple-600/80'
+                    }`}>
                       {entry.content.length > 150 
                         ? entry.content.substring(0, 150) + '...'
                         : entry.content

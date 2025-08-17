@@ -560,6 +560,10 @@ body {
   color: #00CED1;
 }
 
+.text-mindFuchsia {
+  color: #FF00FF;
+}
+
 /* Journal Button Styles */
 .btn-journal {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -578,6 +582,52 @@ body {
   transform: translateY(-2px);
   box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
 }
+
+/* FORCE CYAN GRADIENT FOR ALL btn-journal BUTTONS IN DARK MODE */
+.dark .btn-journal:hover,
+.dark .btn-journal.group:hover {
+  background: linear-gradient(135deg, #2563eb 0%, #0891b2 100%) !important;
+  background-image: linear-gradient(135deg, #2563eb 0%, #0891b2 100%) !important;
+}
+
+/* Force the overlay to show cyan */
+.dark .btn-journal .absolute.inset-0.group-hover\:opacity-100 {
+  background: linear-gradient(135deg, #2563eb 0%, #0891b2 100%) !important;
+}
+
+/* ULTIMATE OVERRIDE - Force cyan for Login button specifically */
+.dark .btn-journal.group:hover .absolute.inset-0.group-hover\:opacity-100 {
+  background: linear-gradient(135deg, #2563eb 0%, #0891b2 100%) !important;
+  background-image: linear-gradient(135deg, #2563eb 0%, #0891b2 100%) !important;
+}
+
+/* NUCLEAR OPTION - Override everything for Login button */
+.dark .btn-journal.group:hover {
+  background: linear-gradient(135deg, #2563eb 0%, #0891b2 100%) !important;
+  background-image: linear-gradient(135deg, #2563eb 0%, #0891b2 100%) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* FORCE LOGIN BUTTON TO WORK - More specific override */
+.dark .btn-journal.group:hover,
+.dark .btn-journal.group:focus,
+.dark .btn-journal.group:active {
+  background: linear-gradient(135deg, #2563eb 0%, #0891b2 100%) !important;
+  background-image: linear-gradient(135deg, #2563eb 0%, #0891b2 100%) !important;
+}
+
+
+
+/* Ensure text and icons remain visible */
+.dark .btn-journal.group .relative.flex.items-center.space-x-2 {
+  z-index: 10;
+  position: relative;
+}
+
+
+
+
 
 /* Float Animation */
 @keyframes float {

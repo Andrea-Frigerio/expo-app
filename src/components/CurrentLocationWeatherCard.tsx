@@ -329,8 +329,8 @@ export const CurrentLocationWeatherCard: React.FC<CurrentLocationWeatherCardProp
         <CardContent className="p-0 flex flex-col h-full">
           <div className="text-center py-8 flex-1 flex flex-col items-center justify-center space-y-4">
             <div className="relative">
-              <Loader2 className="w-10 h-10 animate-spin text-cyan-400" />
-              <div className="absolute inset-0 w-10 h-10 border-2 border-cyan-400/30 rounded-full animate-ping"></div>
+              <Loader2 className={`w-10 h-10 animate-spin ${theme === 'dark' ? 'text-[#9570DD]' : 'text-cyan-400'}`} />
+              <div className={`absolute inset-0 w-10 h-10 border-2 ${theme === 'dark' ? 'border-[#9570DD]/30' : 'border-cyan-400/30'} rounded-full animate-pulse`}></div>
             </div>
             
             <div className="space-y-2">
@@ -395,20 +395,18 @@ export const CurrentLocationWeatherCard: React.FC<CurrentLocationWeatherCardProp
     return (
       <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_30px_rgba(0,206,209,0.75)]' : 'hover:animate-glow-purple hover:shadow-[0_0_30px_rgba(139,92,246,0.75)]'} hover:scale-[1.02] transform p-4 w-full h-full flex flex-col ${className}`}>
         <CardContent className="p-0 flex flex-col h-full">
-          {/* Header */}
+          {/* Compact Header */}
           <div className="flex items-center justify-between mb-3">
-            <h2 className={`text-lg font-semibold ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'} flex items-center gap-2`}>
+            <h2 className={`text-lg font-semibold ${theme === 'dark' ? 'text-[#9570DD]' : 'text-mindTurquoise'} flex items-center gap-2`}>
               <Cloud className="w-4 h-4" />
-              Weather
+              Current Weather
             </h2>
-            <Button
-              onClick={handleRefresh}
-              variant="ghost"
+            <Button 
+              variant="ghost" 
               size="sm"
+              onClick={handleRefresh}
               disabled={isRefreshing}
-              className={`text-white/70 hover:text-white p-1 transition-all duration-200 ${
-                isRefreshing ? 'opacity-50 cursor-not-allowed' : ''
-              }`}
+              className="text-white/70 hover:text-white p-1"
             >
               <RefreshCw className={`w-3 h-3 ${isRefreshing ? 'animate-spin' : ''} text-cyan-400`} />
             </Button>
@@ -417,12 +415,12 @@ export const CurrentLocationWeatherCard: React.FC<CurrentLocationWeatherCardProp
           <div className="space-y-3 flex-1 flex flex-col">
             {/* Current Weather */}
             <div className="flex items-center gap-2">
-              <div className="text-4xl">{weather.current.icon}</div>
+              <div className="text-6xl">{weather.current.icon}</div>
               <div className="flex-1">
-                <p className={`text-sm font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>
+                <p className={`text-2xl font-bold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>
                   {weather.current.temp}°C
                 </p>
-                <p className={`text-xs ${theme === 'dark' ? 'text-black/70 font-semibold' : 'text-white/70 font-semibold'} line-clamp-2`}>
+                <p className={`text-sm font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'} line-clamp-2`}>
                   {weather.current.description}
                 </p>
               </div>
@@ -440,15 +438,12 @@ export const CurrentLocationWeatherCard: React.FC<CurrentLocationWeatherCardProp
               </div>
             </div>
 
-            {/* Location */}
-            <div className="flex items-center gap-2">
+            {/* Location Info */}
+            <div className="flex items-center gap-2 mb-3">
               <MapPin className="w-4 h-4 text-cyan-400" />
               <div className="flex-1">
                 <p className={`text-sm font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>
-                  {weather.location.name}
-                </p>
-                <p className={`text-xs ${theme === 'dark' ? 'text-black/70 font-semibold' : 'text-white/70 font-semibold'}`}>
-                  {weather.location.country}
+                  {weather.location.name}, {weather.location.country}
                 </p>
               </div>
               <Badge 
@@ -463,38 +458,38 @@ export const CurrentLocationWeatherCard: React.FC<CurrentLocationWeatherCardProp
               </Badge>
             </div>
 
-            {/* Weather Stats */}
-            <div className="flex justify-between text-xs">
+            {/* Weather Details */}
+            <div className="grid grid-cols-1 gap-3 mt-4">
+              <div className="flex items-center gap-2">
+                <Droplets className="w-4 h-4 text-blue-400" />
+                <div>
+                  <p className={`text-xs ${theme === 'dark' ? 'text-black' : 'text-white'}`}>
+                    Humidity
+                  </p>
+                  <p className={`text-sm font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>
+                    {weather.current.humidity}%
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Additional Info */}
+            <div className="flex justify-between text-xs mt-3">
               <div className="flex items-center gap-1">
-                <Droplets className="w-3 h-3 text-cyan-400" />
-                <span className={`${theme === 'dark' ? 'text-black/70 font-semibold' : 'text-white/70 font-semibold'}`}>
-                  {weather.current.humidity}% humidity
+                <Wind className="w-3 h-3 text-gray-400" />
+                <span className={`${theme === 'dark' ? 'text-black' : 'text-white'}`}>
+                  {weather.current.wind_speed} km/h
                 </span>
               </div>
               <div className="flex items-center gap-1">
-                <Wind className="w-3 h-3 text-blue-400" />
-                <span className={`${theme === 'dark' ? 'text-black/70 font-semibold' : 'text-white/70 font-semibold'}`}>
-                  {weather.current.wind_speed} km/h
+                <Clock className="w-3 h-3 text-gray-400" />
+                <span className={`${theme === 'dark' ? 'text-black' : 'text-white'}`}>
+                  {lastUpdated ? lastUpdated.toLocaleTimeString() : 'Now'}
                 </span>
               </div>
             </div>
 
-            {/* Last Updated */}
-            <div className="pt-2 border-t border-white/10 mt-auto">
-              <div className="flex items-center gap-1">
-                <Clock className="w-3 h-3 text-cyan-400" />
-                <Badge 
-                  variant="secondary" 
-                  className={`text-xs px-2 py-1 transition-all duration-200 ${
-                    theme === 'dark' 
-                      ? 'bg-cyan-400/20 text-black hover:bg-cyan-400 hover:text-black' 
-                      : 'bg-purple-500/20 text-white hover:bg-purple-500 hover:text-white'
-                  }`}
-                >
-                  Updated: {lastUpdated ? lastUpdated.toLocaleTimeString() : 'Unknown'}
-                </Badge>
-              </div>
-            </div>
+
           </div>
 
 

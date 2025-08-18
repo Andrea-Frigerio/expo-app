@@ -16,7 +16,7 @@ const MiniGamesCard: React.FC<MiniGamesCardProps> = ({ className = '' }) => {
   // Ocean mini-games that rotate daily
   const oceanGames = [
     {
-      title: "Guess the Ocean Creature",
+      title: "Guess the Marine Creature",
       description: "Identify sea animals from silhouettes",
       icon: <Fish className="w-4 h-4 text-cyan-400" />,
       category: "Puzzle",
@@ -32,12 +32,12 @@ const MiniGamesCard: React.FC<MiniGamesCardProps> = ({ className = '' }) => {
       points: "150 pts"
     },
     {
-      title: "Ocean Memory Match",
-      description: "Match sea animals with their facts",
-      icon: <Brain className="w-4 h-4 text-blue-400" />,
+      title: "Ocean Memory",
+      description: "Identify sea animals from silhouettes",
+      icon: <Fish className="w-4 h-4 text-cyan-400" />,
       category: "Memory",
-      difficulty: "Hard",
-      points: "200 pts"
+      difficulty: "Easy",
+      points: "100 pts"
     },
     {
       title: "Coral Reef Builder",
@@ -74,21 +74,12 @@ const MiniGamesCard: React.FC<MiniGamesCardProps> = ({ className = '' }) => {
     return moods[currentGameIndex % moods.length];
   };
 
-  const getDifficultyColor = (difficulty: string) => {
-    switch (difficulty) {
-      case 'Easy': return 'bg-green-500/20 text-green-200';
-      case 'Medium': return 'bg-yellow-500/20 text-yellow-200';
-      case 'Hard': return 'bg-red-500/20 text-red-200';
-      default: return 'bg-blue-500/20 text-blue-200';
-    }
-  };
-
   return (
     <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_30px_rgba(0,206,209,0.75)]' : 'hover:animate-glow-purple hover:shadow-[0_0_30px_rgba(139,92,246,0.75)]'} hover:scale-[1.02] transform p-4 w-full h-full flex flex-col ${className}`}>
       <CardContent className="p-0 flex flex-col h-full">
         {/* Compact Header */}
         <div className="flex items-center justify-between mb-3">
-          <h2 className={`text-lg font-semibold ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'} flex items-center gap-2`}>
+          <h2 className={`text-lg font-semibold ${theme === 'dark' ? 'text-[#9570DD]' : 'text-mindTurquoise'} flex items-center gap-2`}>
             <Gamepad2 className="w-4 h-4" />
             Mini Games
           </h2>
@@ -110,12 +101,19 @@ const MiniGamesCard: React.FC<MiniGamesCardProps> = ({ className = '' }) => {
                 <p className={`text-sm font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>
                   {currentGame.title}
                 </p>
-                              <p className={`text-xs ${theme === 'dark' ? 'text-black/70 font-semibold' : 'text-white/70 font-semibold'} line-clamp-2`}>
-                  {currentGame.description}
-                </p>
+                              <p className={`text-xs ${theme === 'dark' ? 'text-black' : 'text-white'} line-clamp-2`}>
+                                {currentGame.description}
+                              </p>
             </div>
             <div className="text-right text-xs">
-              <Badge variant="secondary" className={`${getDifficultyColor(currentGame.difficulty)} text-xs px-2 py-1`}>
+              <Badge 
+                variant="secondary" 
+                className={`text-xs px-2 py-1 transition-all duration-200 ${
+                  theme === 'dark' 
+                    ? 'bg-cyan-400/20 text-black hover:bg-cyan-400 hover:text-black' 
+                    : 'bg-purple-500/20 text-white hover:bg-purple-500 hover:text-white'
+                }`}
+              >
                 {currentGame.difficulty}
               </Badge>
             </div>
@@ -124,15 +122,15 @@ const MiniGamesCard: React.FC<MiniGamesCardProps> = ({ className = '' }) => {
           {/* Game Stats */}
           <div className="flex justify-between text-xs">
             <div className="flex items-center gap-1">
-              <Target className="w-3 h-3 text-cyan-400" />
-              <span className={`${theme === 'dark' ? 'text-black/70 font-semibold' : 'text-white/70 font-semibold'}`}>
+              <Gamepad2 className="w-3 h-3 text-cyan-400" />
+              <span className={`${theme === 'dark' ? 'text-black' : 'text-white'}`}>
                 {oceanGames.length} games
               </span>
             </div>
             <div className="flex items-center gap-1">
-              <Star className="w-3 h-3 text-yellow-400" />
-              <span className={`${theme === 'dark' ? 'text-black/70 font-semibold' : 'text-white/70 font-semibold'}`}>
-                {currentGame.points}
+              <Target className="w-3 h-3 text-cyan-400" />
+              <span className={`${theme === 'dark' ? 'text-black' : 'text-white'}`}>
+                {currentGameIndex + 1}/{oceanGames.length}
               </span>
             </div>
           </div>

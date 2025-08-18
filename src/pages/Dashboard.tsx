@@ -1,32 +1,32 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
 import { 
+  BarChart3, 
   Heart, 
-  Brain, 
-  Moon, 
   Timer, 
+  BookOpen, 
+  Brain, 
   TrendingUp, 
+  Play, 
+  Settings, 
   Waves,
-  BarChart3,
-  Calendar,
-  Settings,
-  Play,
-  LogOut,
-  BookOpen
+  Moon,
+  Wind
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
-import { CurrentLocationWeatherCard } from "@/components/CurrentLocationWeatherCard";
-import OceanFactsCard from "@/components/OceanFactsCard";
-import MiniGamesCard from "@/components/MiniGamesCard";
 import JournalButton from "@/components/JournalButton";
 import JournalModal from "@/components/JournalModal";
 import MindfulMinutes from "@/components/MindfulMinutes";
-
-
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { useToast } from "@/hooks/use-toast";
+import OceanFactsCard from "@/components/OceanFactsCard";
+import { CurrentLocationWeatherCard } from "@/components/CurrentLocationWeatherCard";
+import MiniGamesCard from "@/components/MiniGamesCard";
+import MindfulMomentCard from "@/components/cards/MindfulMomentCard";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 
 const Dashboard = () => {
@@ -112,45 +112,51 @@ const Dashboard = () => {
   const features = [
     {
       title: "Ocean Journal",
-      description: "Express your thoughts with mood-based journaling",
+      description: "Track your daily mood and emotional patterns",
       icon: BookOpen,
+      bgColor: "bg-blue-500/20",
       color: "text-blue-400",
-      bgColor: "bg-blue-400/10"
+      gradient: "from-blue-500 to-cyan-500"
     },
     {
-      title: "Mood Tracker",
-      description: "Track your emotional patterns and identify triggers",
+      title: "Mood Tracker", 
+      description: "Monitor your emotional well-being over time",
       icon: Heart,
-      color: "text-green-400",
-      bgColor: "bg-green-400/10"
+      bgColor: "bg-purple-500/20",
+      color: "text-purple-400",
+      gradient: "from-purple-500 to-pink-500"
     },
     {
       title: "Mindful Breaks",
-      description: "Guided breathing exercises and micro-meditations",
-      icon: Brain,
-      color: "text-cyan-400",
-      bgColor: "bg-cyan-400/10"
-    },
-    {
-      title: "Digital Wellness",
-      description: "Monitor and improve your relationship with technology",
-      icon: BarChart3,
-      color: "text-cyan-400",
-      bgColor: "bg-cyan-400/10"
-    },
-    {
-      title: "Sleep Insights",
-      description: "Understand your sleep patterns and improve rest quality",
-      icon: Moon,
-      color: "text-cyan-400",
-      bgColor: "bg-cyan-400/10"
-    },
-    {
-      title: "Progress Analytics",
-      description: "Visualize your wellness journey with detailed insights",
-      icon: TrendingUp,
+      description: "Take mindful breaks throughout your day",
+      icon: Timer,
+      bgColor: "bg-green-500/20", 
       color: "text-green-400",
-      bgColor: "bg-green-400/10"
+      gradient: "from-green-500 to-emerald-500"
+    },
+    {
+      title: "Breathing Exercises",
+      description: "Practice breathing techniques for relaxation",
+      icon: Wind,
+      bgColor: "bg-cyan-500/20",
+      color: "text-cyan-400",
+      gradient: "from-cyan-500 to-blue-500"
+    },
+    {
+      title: "Meditation Timer",
+      description: "Set custom meditation sessions",
+      icon: Moon,
+      bgColor: "bg-indigo-500/20",
+      color: "text-indigo-400", 
+      gradient: "from-indigo-500 to-purple-500"
+    },
+    {
+      title: "Wellness Insights",
+      description: "Get personalized wellness recommendations",
+      icon: Brain,
+      bgColor: "bg-pink-500/20",
+      color: "text-pink-400",
+      gradient: "from-pink-500 to-rose-500"
     }
   ];
 
@@ -169,7 +175,7 @@ const Dashboard = () => {
                   <span className="text-cyan-400 font-bold drop-shadow-lg">Mind</span>
                   <span className="text-purple-400 font-bold drop-shadow-lg">Tide</span>
                 </h1>
-                <p className={`text-lg ${theme === 'dark' ? 'text-black/90' : 'text-white'}`}>
+                <p className={`text-lg ${theme === 'dark' ? 'text-black' : 'text-white'}`}>
                   How are you feeling today? Let's continue your wellness journey.
                 </p>
               </div>
@@ -183,15 +189,15 @@ const Dashboard = () => {
             {quickStats.map((stat, index) => (
               <Card 
                 key={index} 
-                className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-turquoise hover:shadow-[0_0_30px_rgba(0,206,209,0.75)]'} hover:scale-105 transform cursor-pointer`}
+                className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_30px_rgba(139,92,246,0.75)]'} hover:scale-105 transform cursor-pointer`}
                 onClick={() => stat.title === "Mindful Minutes" ? setIsMindfulMinutesOpen(true) : null}
               >
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className={`text-sm ${theme === 'dark' ? 'text-black/70' : 'text-white font-semibold'} mb-1`}>{stat.title}</p>
+                      <p className={`text-sm ${theme === 'dark' ? 'text-black font-bold' : 'text-white font-bold'} mb-1`}>{stat.title}</p>
                       <p className={`text-xl font-bold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>{stat.value}</p>
-                      <p className={`text-xs ${theme === 'dark' ? 'text-black/70 font-semibold' : 'text-white font-semibold'}`}>{stat.change} from last week</p>
+                      <p className={`text-xs ${theme === 'dark' ? 'text-black font-bold' : 'text-white font-bold'}`}>{stat.change} from last week</p>
                     </div>
                     <div className={`w-10 h-10 rounded-lg ${stat.gradient} flex items-center justify-center`}>
                       <stat.icon className="w-5 h-5 text-white" />
@@ -224,9 +230,9 @@ const Dashboard = () => {
             </div>
               
             {/* Quick Actions */}
-            <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-turquoise hover:shadow-[0_0_30px_rgba(0,206,209,0.75)]'} hover:scale-[1.02] transform p-4`}>
+            <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_30px_rgba(139,92,246,0.75)]'} hover:scale-[1.02] transform p-4`}>
               <CardContent className="p-0">
-                <h2 className={`text-lg font-semibold ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'} mb-3`}>Quick Actions</h2>
+                <h2 className={`text-lg font-semibold ${theme === 'dark' ? 'text-[#9570DD]' : 'text-mindTurquoise'} mb-3`}>Quick Actions</h2>
                 <div className="flex flex-wrap gap-2">
                   <JournalButton onClick={() => setIsJournalOpen(true)} />
                   <Button
@@ -317,12 +323,12 @@ const Dashboard = () => {
 
           {/* Feature Cards */}
           <div className="mb-6">
-            <h2 className={`text-xl font-semibold ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'} mb-4`}>Your Wellness Tools</h2>
+            <h2 className={`text-xl font-semibold ${theme === 'dark' ? 'text-[#9570DD]' : 'text-mindTurquoise'} mb-4`}>Your Wellness Tools</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {features.map((feature, index) => (
                 <Card 
                   key={index} 
-                  className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-turquoise hover:shadow-[0_0_30px_rgba(0,206,209,0.75)]'} hover:scale-105 transform cursor-pointer group`}
+                  className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_30px_rgba(139,92,246,0.75)]'} hover:scale-105 transform cursor-pointer group`}
                   onClick={() => handleFeatureClick(feature.title)}
                 >
                   <CardHeader className="pb-3">
@@ -336,7 +342,7 @@ const Dashboard = () => {
                     </div>
                   </CardHeader>
                   <CardContent className="pt-0">
-                    <CardDescription className={`${theme === 'dark' ? 'text-black/70 font-semibold' : 'text-white font-semibold'}`}>
+                    <CardDescription className={`${theme === 'dark' ? 'text-black' : 'text-white'}`}>
                       {feature.description}
                     </CardDescription>
                   </CardContent>
@@ -345,38 +351,8 @@ const Dashboard = () => {
             </div>
           </div>
 
-          {/* Today's Inspiration */}
-          <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-turquoise hover:shadow-[0_0_30px_rgba(0,206,209,0.75)]'} hover:scale-[1.02] transform`}>
-            <CardContent className="p-6 text-center">
-              <Waves className={`w-10 h-10 mx-auto mb-3 ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'} animate-pulse`} />
-              <h3 className={`text-lg font-semibold ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'} mb-2`}>
-                Today's Mindful Moment
-              </h3>
-              <p className={`text-base ${theme === 'dark' ? 'text-black/70 font-semibold' : 'text-white font-semibold'} italic max-w-2xl mx-auto`}>
-                "Like the ocean tides, our thoughts and emotions naturally ebb and flow. 
-                The key is learning to surf the waves rather than fighting against them."
-              </p>
-              <Button
-                onClick={comingSoonToast}
-                className="btn-journal group relative overflow-hidden mt-4"
-              >
-                <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
-                  theme === 'dark' 
-                    ? 'bg-gradient-to-r from-blue-600 to-cyan-600' 
-                    : 'bg-gradient-to-r from-blue-600 to-purple-600'
-                }`}></div>
-                <div className="relative flex items-center space-x-2">
-                  <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>Explore More Insights</span>
-                </div>
-                
-                {/* Floating particles */}
-                <div className="absolute inset-0 pointer-events-none">
-                  <div className="absolute top-1/4 left-1/4 w-1 h-1 bg-white/60 rounded-full animate-ping"></div>
-                  <div className="absolute bottom-1/4 right-1/4 w-1 h-1 bg-white/40 rounded-full animate-ping" style={{ animationDelay: '1s' }}></div>
-                </div>
-              </Button>
-            </CardContent>
-          </Card>
+          {/* Today's Mindful Moment */}
+          <MindfulMomentCard />
         </div>
       </div>
 

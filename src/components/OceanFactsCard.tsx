@@ -16,10 +16,10 @@ const OceanFactsCard: React.FC<OceanFactsCardProps> = ({ className = '' }) => {
   // Ocean facts and trivia
   const oceanFacts = [
     {
-      title: "Ocean Depths",
+      title: "Marine Life",
       fact: "The Mariana Trench is 11km deep - deeper than Mount Everest is tall",
-      icon: <Anchor className="w-4 h-4 text-blue-400" />,
-      category: "Depth"
+      category: "Geography",
+      icon: <Fish className="w-4 h-4 text-cyan-400" />
     },
     {
       title: "Ocean Life",
@@ -69,7 +69,7 @@ const OceanFactsCard: React.FC<OceanFactsCardProps> = ({ className = '' }) => {
       <CardContent className="p-0 flex flex-col h-full">
         {/* Compact Header */}
         <div className="flex items-center justify-between mb-3">
-          <h2 className={`text-lg font-semibold ${theme === 'dark' ? 'text-cyan-400' : 'text-mindTurquoise'} flex items-center gap-2`}>
+          <h2 className={`text-lg font-semibold ${theme === 'dark' ? 'text-[#9570DD]' : 'text-mindTurquoise'} flex items-center gap-2`}>
             <Waves className="w-4 h-4" />
             Ocean Facts
           </h2>
@@ -91,9 +91,9 @@ const OceanFactsCard: React.FC<OceanFactsCardProps> = ({ className = '' }) => {
                 <p className={`text-sm font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>
                   {currentFact.title}
                 </p>
-                              <p className={`text-xs ${theme === 'dark' ? 'text-black/70 font-semibold' : 'text-white/70 font-semibold'} line-clamp-2`}>
-                  {currentFact.fact}
-                </p>
+                              <p className={`text-xs ${theme === 'dark' ? 'text-black' : 'text-white'} line-clamp-2`}>
+                                {currentFact.fact}
+                              </p>
             </div>
             <div className="text-right text-xs">
               <Badge 
@@ -113,13 +113,13 @@ const OceanFactsCard: React.FC<OceanFactsCardProps> = ({ className = '' }) => {
           <div className="flex justify-between text-xs">
             <div className="flex items-center gap-1">
               <Fish className="w-3 h-3 text-cyan-400" />
-              <span className={`${theme === 'dark' ? 'text-black/70 font-semibold' : 'text-white/70 font-semibold'}`}>
+              <span className={`${theme === 'dark' ? 'text-black' : 'text-white'}`}>
                 {oceanFacts.length} facts
               </span>
             </div>
             <div className="flex items-center gap-1">
-              <Waves className="w-3 h-3 text-blue-400" />
-              <span className={`${theme === 'dark' ? 'text-black/70 font-semibold' : 'text-white/70 font-semibold'}`}>
+              <Waves className="w-3 h-3 text-cyan-400" />
+              <span className={`${theme === 'dark' ? 'text-black' : 'text-white'}`}>
                 {currentFactIndex + 1}/{oceanFacts.length}
               </span>
             </div>

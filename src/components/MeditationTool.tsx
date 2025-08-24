@@ -1458,7 +1458,7 @@ const MeditationTool: React.FC = () => {
                         selectedBreathingPattern === key ? 'ring-2 ring-white/50' : ''
                       }`}
                     >
-                      <div className={`absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 transition-opacity duration-300 ${
+                      <div className={`absolute inset-0 bg-gradient-to-r ${theme === 'dark' ? 'from-blue-600 to-cyan-600' : 'from-blue-600 to-purple-600'} transition-opacity duration-300 ${
                         selectedBreathingPattern === key ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
                       }`}></div>
                       <div className="relative flex items-center justify-center">
@@ -1635,7 +1635,7 @@ const MeditationTool: React.FC = () => {
                       selectedBreathingPattern === key ? 'ring-2 ring-white/50' : ''
                     }`}
                   >
-                    <div className={`absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 transition-opacity duration-300 ${
+                    <div className={`absolute inset-0 bg-gradient-to-r ${theme === 'dark' ? 'from-blue-600 to-cyan-600' : 'from-blue-600 to-purple-600'} transition-opacity duration-300 ${
                       selectedBreathingPattern === key ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
                     }`}></div>
                     <div className="relative flex items-center justify-center">
@@ -1681,7 +1681,7 @@ const MeditationTool: React.FC = () => {
                     selectedTime === minutes ? 'ring-2 ring-white/50' : ''
                   }`}
                 >
-                  <div className={`absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 transition-opacity duration-300 ${
+                  <div className={`absolute inset-0 bg-gradient-to-r ${theme === 'dark' ? 'from-blue-600 to-cyan-600' : 'from-blue-600 to-purple-600'} transition-opacity duration-300 ${
                     selectedTime === minutes ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
                   }`}></div>
                   <div className="relative flex items-center justify-center">

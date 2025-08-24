@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '@/contexts/ThemeContext';
+import TakeABreakModal from './TakeABreakModal';
 
 interface MindfulMinutesProps {
   isOpen: boolean;
@@ -42,6 +43,7 @@ const MindfulMinutes: React.FC<MindfulMinutesProps> = ({ isOpen, onClose, active
   const navigate = useNavigate();
   const { theme, toggleTheme } = useTheme();
   const [currentActiveTab, setCurrentActiveTab] = useState<'metrics' | 'achievements' | 'actions'>(activeTab);
+  const [isTakeABreakOpen, setIsTakeABreakOpen] = useState(false);
   
   // Update local state when prop changes
   useEffect(() => {
@@ -201,7 +203,7 @@ const MindfulMinutes: React.FC<MindfulMinutesProps> = ({ isOpen, onClose, active
       icon: Moon,
       color: "text-purple-400",
       bgColor: "bg-purple-400/20",
-      action: () => console.log('Take a break'),
+      action: () => setIsTakeABreakOpen(true),
       priority: "medium",
       badge: "Stress Relief"
     }
@@ -899,6 +901,7 @@ const MindfulMinutes: React.FC<MindfulMinutesProps> = ({ isOpen, onClose, active
           )}
         </div>
       </div>
+      <TakeABreakModal isOpen={isTakeABreakOpen} onClose={() => setIsTakeABreakOpen(false)} />
     </div>
   );
 };

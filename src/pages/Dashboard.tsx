@@ -21,10 +21,12 @@ import Navbar from "@/components/Navbar";
 import JournalButton from "@/components/JournalButton";
 import JournalModal from "@/components/JournalModal";
 import MindfulMinutes from "@/components/MindfulMinutes";
+import TakeABreakModal from "@/components/TakeABreakModal";
 import OceanFactsCard from "@/components/OceanFactsCard";
 import { CurrentLocationWeatherCard } from "@/components/CurrentLocationWeatherCard";
 import MiniGamesCard from "@/components/MiniGamesCard";
 import MindfulMomentCard from "@/components/cards/MindfulMomentCard";
+import MoodLoggingModal from "@/components/MoodLoggingModal";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
@@ -38,6 +40,8 @@ const Dashboard = () => {
   const [isJournalOpen, setIsJournalOpen] = useState(false);
   const [isMindfulMinutesOpen, setIsMindfulMinutesOpen] = useState(false);
   const [mindfulMinutesTab, setMindfulMinutesTab] = useState<'metrics' | 'achievements' | 'actions'>('metrics');
+  const [isMoodLoggingOpen, setIsMoodLoggingOpen] = useState(false);
+  const [isTakeABreakOpen, setIsTakeABreakOpen] = useState(false);
 
   // Handle URL parameters for opening modals
   useEffect(() => {
@@ -73,6 +77,8 @@ const Dashboard = () => {
       setIsJournalOpen(true);
     } else if (title === "Mindful Minutes") {
       setIsMindfulMinutesOpen(true);
+    } else if (title === "Mindful Breaks") {
+      setIsTakeABreakOpen(true);
     } else {
       comingSoonToast();
     }
@@ -256,7 +262,7 @@ const Dashboard = () => {
                     </div>
                   </Button>
                   <Button
-                    onClick={comingSoonToast}
+                    onClick={() => setIsMoodLoggingOpen(true)}
                     className="btn-journal group relative overflow-hidden"
                   >
                     <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
@@ -276,7 +282,7 @@ const Dashboard = () => {
                     </div>
                   </Button>
                   <Button
-                    onClick={comingSoonToast}
+                    onClick={() => setIsTakeABreakOpen(true)}
                     className="btn-journal group relative overflow-hidden"
                   >
                     <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
@@ -368,6 +374,18 @@ const Dashboard = () => {
         onClose={() => setIsMindfulMinutesOpen(false)}
         activeTab={mindfulMinutesTab}
         onTabChange={(tab) => setMindfulMinutesTab(tab)}
+      />
+
+      {/* Mood Logging Modal */}
+      <MoodLoggingModal
+        isOpen={isMoodLoggingOpen}
+        onClose={() => setIsMoodLoggingOpen(false)}
+      />
+
+      {/* Take a Break Modal */}
+      <TakeABreakModal
+        isOpen={isTakeABreakOpen}
+        onClose={() => setIsTakeABreakOpen(false)}
       />
     </div>
   );

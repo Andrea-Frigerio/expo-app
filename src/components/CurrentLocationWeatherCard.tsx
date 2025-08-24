@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from '../contexts/ThemeContext';
+import { weatherService } from '../services/weatherService';
 
 interface WeatherData {
   current: {
@@ -47,26 +48,114 @@ export const CurrentLocationWeatherCard: React.FC<CurrentLocationWeatherCardProp
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [coordinates, setCoordinates] = useState<{ lat: number; lon: number } | null>(null);
 
+  // Helper function to check geolocation permission state
+  const checkGeolocationPermission = useCallback(async (): Promise<string> => {
+    if (!('permissions' in navigator)) {
+      console.log('Permissions API not available, proceeding with geolocation request');
+      return 'unknown';
+    }
+
+    try {
+      const permission = await navigator.permissions.query({ name: 'geolocation' });
+      console.log('Current geolocation permission state:', permission.state);
+      return permission.state;
+    } catch (error) {
+      console.warn('Could not query geolocation permission:', error);
+      return 'unknown';
+    }
+  }, []);
+
   // Get current location with fresh GPS (maximumAge: 0)
   const getCurrentLocation = useCallback((): Promise<{ lat: number; lon: number }> => {
-    return new Promise((resolve, reject) => {
+    return new Promise(async (resolve, reject) => {
       if (!navigator.geolocation) {
         reject(new Error('Geolocation is not supported by this browser'));
         return;
+      }
+
+      // Check permission state first
+      const permissionState = await checkGeolocationPermission();
+      console.log('Geolocation permission state before request:', permissionState);
+      
+      // Wait for permission to be granted
+      if (permissionState === 'denied') {
+        reject(new Error('Geolocation permission denied'));
+        return;
+      }
+      
+      // If permission is still pending, wait for it to resolve
+      if (permissionState === 'prompt') {
+        console.log('Waiting for geolocation permission to resolve...');
+        // Wait a bit for the permission dialog to resolve
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        
+        // Check permission state again after waiting
+        const newPermissionState = await checkGeolocationPermission();
+        console.log('Geolocation permission state after waiting:', newPermissionState);
+        
+        if (newPermissionState === 'denied') {
+          reject(new Error('Geolocation permission denied'));
+          return;
+        }
+        
+        // If still in prompt state, wait a bit more for first-time users
+        if (newPermissionState === 'prompt') {
+          console.log('Permission still pending, waiting additional time for first-time users...');
+          await new Promise(resolve => setTimeout(resolve, 2000));
+        }
       }
 
       const timeoutId = setTimeout(() => {
         reject(new Error('Geolocation request timed out'));
       }, 10000);
 
+      console.log('Attempting to get current position...');
+      
+      // Add a small delay to ensure permission state is fully processed
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
       navigator.geolocation.getCurrentPosition(
         (position) => {
           clearTimeout(timeoutId);
           const { latitude, longitude } = position.coords;
+          console.log('Geolocation successful:', { lat: latitude, lon: longitude });
           resolve({ lat: latitude, lon: longitude });
         },
         (error) => {
           clearTimeout(timeoutId);
+          console.error('Geolocation error details:', {
+            code: error.code,
+            message: error.message,
+            PERMISSION_DENIED: error.code === 1,
+            POSITION_UNAVAILABLE: error.code === 2,
+            TIMEOUT: error.code === 3
+          });
+          
+          // If this is a permission denied error and we're on first load, 
+          // try waiting a bit more and retry once
+          if (error.code === 1 && permissionState !== 'denied') {
+            console.log('Permission denied error on first load, waiting and retrying...');
+            setTimeout(() => {
+              navigator.geolocation.getCurrentPosition(
+                (retryPosition) => {
+                  const { latitude, longitude } = retryPosition.coords;
+                  console.log('Geolocation retry successful:', { lat: latitude, lon: longitude });
+                  resolve({ lat: latitude, lon: longitude });
+                },
+                (retryError) => {
+                  console.error('Geolocation retry also failed:', retryError);
+                  reject(new Error(`Geolocation error: ${retryError.message}`));
+                },
+                {
+                  enableHighAccuracy: true,
+                  timeout: 10000,
+                  maximumAge: 0
+                }
+              );
+            }, 1000);
+            return;
+          }
+          
           reject(new Error(`Geolocation error: ${error.message}`));
         },
         {
@@ -76,7 +165,7 @@ export const CurrentLocationWeatherCard: React.FC<CurrentLocationWeatherCardProp
         }
       );
     });
-  }, []);
+  }, [checkGeolocationPermission]);
 
   // Reverse geocoding using OpenStreetMap Nominatim
   const getCityName = useCallback(async (lat: number, lon: number): Promise<{ name: string; country: string }> => {
@@ -199,13 +288,17 @@ export const CurrentLocationWeatherCard: React.FC<CurrentLocationWeatherCardProp
       setIsLoading(true);
       setError(null);
       
-      console.log('Fetching fresh weather data...');
+      console.log('=== Starting weather data fetch ===');
+      console.log('Navigator geolocation available:', !!navigator.geolocation);
       
       // Get fresh GPS location
+      console.log('Requesting current location...');
       const location = await getCurrentLocation();
+      console.log('Location obtained successfully:', location);
       setCoordinates(location);
       
       // Fetch weather data
+      console.log('Fetching weather data for coordinates:', location);
       const weatherData = await fetchWeather(location.lat, location.lon);
       setWeather(weatherData);
       const now = new Date();
@@ -220,9 +313,10 @@ export const CurrentLocationWeatherCard: React.FC<CurrentLocationWeatherCardProp
         console.warn('Failed to cache weather data:', cacheError);
       }
       
-      console.log('Weather data fetched successfully');
+      console.log('=== Weather data fetch completed successfully ===');
     } catch (error) {
-      console.error('Failed to fetch weather:', error);
+      console.error('=== Weather data fetch failed ===');
+      console.error('Error details:', error);
       setError(error instanceof Error ? error.message : 'Unknown error occurred');
     } finally {
       setIsLoading(false);
@@ -255,6 +349,7 @@ export const CurrentLocationWeatherCard: React.FC<CurrentLocationWeatherCardProp
   useEffect(() => {
     const checkCachedWeather = () => {
       try {
+        console.log('=== Component mounted, checking cached weather ===');
         const cachedData = localStorage.getItem('mindtide-weather-data');
         const lastFetch = localStorage.getItem('mindtide-weather-last-fetch');
         
@@ -285,6 +380,7 @@ export const CurrentLocationWeatherCard: React.FC<CurrentLocationWeatherCardProp
     };
 
     // Check cache on mount
+    console.log('=== Component useEffect triggered ===');
     checkCachedWeather();
 
     // Set a flag when the page is about to unload (user closing website)
@@ -471,6 +567,41 @@ export const CurrentLocationWeatherCard: React.FC<CurrentLocationWeatherCardProp
                   </p>
                 </div>
               </div>
+            </div>
+
+            {/* Weather Activity Advice */}
+            <div className={`bg-white/5 rounded-lg p-3 mt-3 transition-all duration-200`}>
+              <div className="flex items-center justify-between mb-2">
+                <span className={`text-sm font-medium ${theme === 'dark' ? 'text-black/90' : 'text-white/90'}`}>
+                  Activity Recommendation
+                </span>
+                <Badge 
+                  variant="secondary" 
+                  className={`text-xs px-2 py-1 transition-all duration-200 ${
+                    theme === 'dark' 
+                      ? 'bg-cyan-400/20 text-black hover:bg-cyan-400 hover:text-black' 
+                      : 'bg-purple-500/20 text-white hover:bg-purple-500 hover:text-white'
+                  }`}
+                >
+                  {weatherService.getActivityRecommendations(
+                    weather.current.temp, 
+                    weather.current.description, 
+                    weather.current.wind_speed
+                  ).type === 'indoor' ? '🏠 Indoor' : 
+                 weatherService.getActivityRecommendations(
+                    weather.current.temp, 
+                    weather.current.description, 
+                    weather.current.wind_speed
+                  ).type === 'outdoor' ? '🌞 Outdoor' : '🌤️ Mixed'}
+                </Badge>
+              </div>
+              <p className={`text-xs ${theme === 'dark' ? 'text-black/80' : 'text-white/80'}`}>
+                {weatherService.getActivityRecommendations(
+                  weather.current.temp, 
+                  weather.current.description, 
+                  weather.current.wind_speed
+                ).advice}
+              </p>
             </div>
 
             {/* Additional Info */}

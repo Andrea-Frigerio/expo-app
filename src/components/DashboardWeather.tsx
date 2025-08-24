@@ -6,6 +6,7 @@ import { useWeather } from '../hooks/useWeather';
 import CitySearch from './CitySearch';
 import { MapPin, Cloud, Sun, CloudRain, Wind, Thermometer, Droplets, Brain } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
+import { weatherService } from '../services/weatherService';
 
 interface DashboardWeatherProps {
   className?: string;
@@ -190,6 +191,41 @@ const DashboardWeather: React.FC<DashboardWeatherProps> = ({ className = '' }) =
                 {weather.current.wind_speed} km/h
               </span>
             </div>
+          </div>
+
+          {/* Weather Activity Advice */}
+          <div className={`bg-white/5 rounded-lg p-2 transition-all duration-200`}>
+            <div className="flex items-center justify-between mb-1">
+              <span className={`text-xs font-medium ${theme === 'dark' ? 'text-black/90' : 'text-white/90'}`}>
+                Activity
+              </span>
+              <Badge 
+                variant="secondary" 
+                className={`text-xs px-2 py-1 transition-all duration-200 ${
+                  theme === 'dark' 
+                    ? 'bg-cyan-400/20 text-black hover:bg-cyan-400 hover:text-black' 
+                    : 'bg-purple-500/20 text-white hover:bg-purple-500 hover:text-white'
+                }`}
+              >
+                {weatherService.getActivityRecommendations(
+                  weather.current.temp, 
+                  weather.current.description, 
+                  weather.current.wind_speed
+                ).type === 'indoor' ? '🏠 Indoor' : 
+                 weatherService.getActivityRecommendations(
+                   weather.current.temp, 
+                   weather.current.description, 
+                   weather.current.wind_speed
+                 ).type === 'outdoor' ? '🌞 Outdoor' : '🌤️ Mixed'}
+              </Badge>
+            </div>
+            <p className={`text-xs ${theme === 'dark' ? 'text-black/80' : 'text-white/80'} line-clamp-2`}>
+              {weatherService.getActivityRecommendations(
+                weather.current.temp, 
+                weather.current.description, 
+                weather.current.wind_speed
+              ).advice}
+            </p>
           </div>
 
           {/* Compact Weather Mood */}

@@ -482,6 +482,47 @@ export const EnhancedWeatherCard: React.FC<EnhancedWeatherCardProps> = ({
                         </p>
                       </div>
 
+                      {/* Weather Activity Advice */}
+                      <div className={`bg-white/5 rounded-lg p-3 mb-4 transition-opacity duration-200 ${
+                        isRefreshing ? 'opacity-50' : 'opacity-100'
+                      }`}>
+                        <div className="flex items-center justify-between mb-2">
+                          <span className={`text-sm font-medium transition-colors duration-200 ${
+                            theme === 'dark' ? 'text-black/90' : 'text-white/90'
+                          }`}>
+                            Activity Recommendation
+                          </span>
+                          <Badge 
+                            variant="secondary" 
+                            className={`text-xs px-2 py-1 transition-all duration-200 ${
+                              theme === 'dark' 
+                                ? 'bg-cyan-400/20 text-black hover:bg-cyan-400 hover:text-black' 
+                                : 'bg-purple-500/20 text-white hover:bg-purple-500 hover:text-white'
+                            }`}
+                          >
+                            {weatherService.getActivityRecommendations(
+                              weather.current.temp, 
+                              weather.current.description, 
+                              weather.current.wind_speed
+                            ).type === 'indoor' ? '🏠 Indoor' : 
+                             weatherService.getActivityRecommendations(
+                               weather.current.temp, 
+                               weather.current.description, 
+                               weather.current.wind_speed
+                             ).type === 'outdoor' ? '🌞 Outdoor' : '🌤️ Mixed'}
+                          </Badge>
+                        </div>
+                        <p className={`text-sm transition-colors duration-200 ${
+                          theme === 'dark' ? 'text-black/80' : 'text-white/80'
+                        }`}>
+                          {weatherService.getActivityRecommendations(
+                            weather.current.temp, 
+                            weather.current.description, 
+                            weather.current.wind_speed
+                          ).advice}
+                        </p>
+                      </div>
+
                       {/* Selected Cities */}
                       {selectedCities.length > 0 && (
                         <div className={`mt-auto transition-opacity duration-200 ${

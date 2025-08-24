@@ -123,6 +123,14 @@ class WeatherService {
       
       const data = await response.json();
       this.log(`Geocode response:`, data);
+      console.log('=== GEOCODING DEBUG ===');
+      console.log('Full geocoding response:', data);
+      console.log('Address object:', data.address);
+      console.log('City field:', data.address?.city);
+      console.log('Town field:', data.address?.town);
+      console.log('Village field:', data.address?.village);
+      console.log('County field:', data.address?.county);
+      console.log('Country field:', data.address?.country);
       
       if (data.address) {
         const cityName = data.address.city || 
@@ -131,6 +139,8 @@ class WeatherService {
                         data.address.county || 
                         'Current Location';
         const countryName = data.address.country || 'Unknown';
+        console.log('Resolved city name:', cityName);
+        console.log('Resolved country name:', countryName);
         return { cityName, countryName };
       }
       

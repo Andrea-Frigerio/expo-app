@@ -1,181 +1,24 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { ChevronDown, Compass, BookOpen, Gamepad2, Quote, Palette, Sparkles, BarChart3, Menu, X } from 'lucide-react';
+import { ChevronDown, Compass, BookOpen, Gamepad2, Quote, Palette, Sparkles, BarChart3 } from 'lucide-react';
 import MindTideLogo from '@/components/MindTideLogo';
-import ThemeToggle from '@/components/ThemeToggle';
+import Navbar from '@/components/Navbar';
 import { useTheme } from '@/contexts/ThemeContext';
-import { useAuth } from '@/contexts/AuthContext';
-import { useToast } from '@/hooks/use-toast';
 import HorizontalCardCarousel from '@/components/HorizontalCardCarousel';
 
 const Index = () => {
   const { theme } = useTheme();
-  const { isLoggedIn, logout } = useAuth();
-  const { toast } = useToast();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
   const scrollToFeatures = () => {
     document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const handleLogout = () => {
-    logout();
-    toast({
-      title: "Logged out successfully",
-      description: "You have been logged out. Come back soon!",
-    });
-  };
-
   return (
     <div className="min-h-screen relative">
-      {/* Navigation Bar */}
-      <nav className="sticky top-0 z-50 bg-black/10 backdrop-blur-sm border-b border-white/10 navbar">
-        <div className="max-w-7xl mx-auto px-1 sm:px-4 md:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center space-x-2">
-              {/* Custom Wave Pattern matching the logo */}
-              <div className="h-6 w-6 sm:h-8 sm:w-8 flex items-center justify-center">
-                <svg 
-                  viewBox="0 0 32 32" 
-                  className="h-full w-full text-cyan-300"
-                  fill="currentColor"
-                >
-                  {/* Wave pattern matching the logo design */}
-                  <path d="M2 24c2-2 4-3 6-3s4 1 6 3 4 3 6 3 4-1 6-3 4-3 6-3 4 1 6 3" 
-                        stroke="currentColor" 
-                        strokeWidth="1.5" 
-                        fill="none" 
-                        strokeLinecap="round"/>
-                  <path d="M2 20c2-2 4-3 6-3s4 1 6 3 4 3 6 3 4-1 6-3 4-3 6-3 4 1 6 3" 
-                        stroke="currentColor" 
-                        strokeWidth="1.5" 
-                        fill="none" 
-                        strokeLinecap="round"/>
-                  <path d="M2 16c2-2 4-3 6-3s4 1 6 3 4 3 6 3 4-1 6-3 4-3 6-3 4 1 6 3" 
-                        stroke="currentColor" 
-                        strokeWidth="1.5" 
-                        fill="none" 
-                        strokeLinecap="round"/>
-                </svg>
-              </div>
-              <span className="text-lg sm:text-xl font-bold text-white">
-                <span className="text-cyan-400">Mind</span>
-                <span className="text-purple-400">Tide</span>
-              </span>
-            </div>
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center space-x-4 lg:space-x-6">
-              <Button
-                onClick={() => window.location.href = '/dashboard'}
-                className="btn-journal group relative overflow-hidden"
-                size="mobile"
-              >
-                <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                <div className="relative flex items-center space-x-2">
-                  <BarChart3 className={`w-5 h-5 group-hover:animate-pulse ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
-                  <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>Dashboard</span>
-                  {/* Custom Wave Pattern */}
-                  <svg 
-                    viewBox="0 0 16 16" 
-                    className={`w-4 h-4 opacity-70 ${theme === 'dark' ? 'text-black' : 'text-white'}`}
-                    fill="currentColor"
-                  >
-                    <path d="M1 12c1-1 2-1.5 3-1.5s2 0.5 3 1.5 2 1.5 3 1.5 2-0.5 3-1.5" 
-                          stroke="currentColor" 
-                          strokeWidth="1" 
-                          fill="none" 
-                          strokeLinecap="round"/>
-                    <path d="M1 10c1-1 2-1.5 3-1.5s2 0.5 3 1.5 2 1.5 3 1.5 2-0.5 3-1.5" 
-                          stroke="currentColor" 
-                          strokeWidth="1" 
-                          fill="none" 
-                          strokeLinecap="round"/>
-                    <path d="M1 8c1-1 2-1.5 3-1.5s2 0.5 3 1.5 2 1.5 3 1.5 2-0.5 3-1.5" 
-                          stroke="currentColor" 
-                          strokeWidth="1" 
-                          fill="none" 
-                          strokeLinecap="round"/>
-                  </svg>
-                </div>
-                
-                {/* Floating particles */}
-                <div className="absolute inset-0 pointer-events-none">
-                  <div className="absolute top-1/4 left-1/4 w-1 h-1 bg-white/60 rounded-full animate-ping"></div>
-                  <div className="absolute bottom-1/4 right-1/4 w-1 h-1 bg-white/40 rounded-full animate-ping" style={{ animationDelay: '1s' }}></div>
-                </div>
-              </Button>
-              
-              <Button
-                onClick={isLoggedIn ? handleLogout : () => window.location.href = '/auth'}
-                className="btn-journal group relative overflow-hidden"
-                size="mobile"
-              >
-                <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                <div className="relative z-10">
-                  <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>
-                    {isLoggedIn ? 'Logout' : 'Login'}
-                  </span>
-                </div>
-                
-                {/* Floating particles */}
-                <div className="absolute inset-0 pointer-events-none">
-                  <div className="absolute top-1/4 left-1/4 w-1 h-1 bg-white/60 rounded-full animate-ping"></div>
-                  <div className="absolute bottom-1/4 right-1/4 w-1 h-1 bg-white/40 rounded-full animate-ping" style={{ animationDelay: '1s' }}></div>
-                </div>
-              </Button>
-              
-              <ThemeToggle size="sm" />
-            </div>
-
-            {/* Mobile Menu Button */}
-            <div className="md:hidden flex items-center">
-              <button
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="p-2 rounded-md text-white hover:bg-white/10 transition"
-              >
-                {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-              </button>
-            </div>
-          </div>
-        </div>
-      </nav>
-
-      {/* Mobile Menu Dropdown */}
-      {isMobileMenuOpen && (
-        <div className="md:hidden bg-black/20 backdrop-blur-sm border-b border-white/10 px-4 pt-2 pb-4 space-y-3 shadow-lg">
-          <Button
-            onClick={() => window.location.href = '/dashboard'}
-            className="w-full btn-journal group relative overflow-hidden"
-            size="mobile"
-          >
-            <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-            <div className="relative flex items-center justify-center space-x-2">
-              <BarChart3 className={`w-4 h-4 group-hover:animate-pulse ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
-              <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>Dashboard</span>
-            </div>
-          </Button>
-          
-          <Button
-            onClick={isLoggedIn ? handleLogout : () => window.location.href = '/auth'}
-            className="w-full btn-journal group relative overflow-hidden"
-            size="mobile"
-          >
-            <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-            <div className="relative z-10">
-              <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>
-                {isLoggedIn ? 'Logout' : 'Login'}
-              </span>
-            </div>
-          </Button>
-          
-          <div className="flex justify-center">
-            <ThemeToggle size="sm" />
-          </div>
-        </div>
-      )}
+      <Navbar currentPage="home" />
 
             {/* Hero Section */}
       <section className="relative min-h-screen flex items-start sm:items-center justify-center px-4 sm:px-6 lg:px-8 hero-section">

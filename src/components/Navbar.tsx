@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger } from "@/components/ui/navigation-menu";
-import { Menu, X, Waves, Home } from "lucide-react";
+import { Menu, X, Waves, Home, BarChart3 } from "lucide-react";
 import MindTideLogo from "./MindTideLogo";
 import ThemeToggle from "./ThemeToggle";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -70,8 +70,21 @@ const Navbar = ({ currentPage = 'other' }: NavbarProps) => {
             ) : (
               <>
                 <Link to="/dashboard">
-                  <Button variant="tide">
-                    Dashboard
+                  <Button
+                    className="btn-journal group relative overflow-hidden"
+                    size="mobile"
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <div className="relative flex items-center space-x-2">
+                      <BarChart3 className={`w-5 h-5 group-hover:animate-pulse ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
+                      <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>Dashboard</span>
+                    </div>
+                    
+                    {/* Floating particles */}
+                    <div className="absolute inset-0 pointer-events-none">
+                      <div className="absolute top-1/4 left-1/4 w-1 h-1 bg-white/60 rounded-full animate-ping"></div>
+                      <div className="absolute bottom-1/4 right-1/4 w-1 h-1 bg-white/40 rounded-full animate-ping" style={{ animationDelay: '1s' }}></div>
+                    </div>
                   </Button>
                 </Link>
                 {isLoggedIn ? (
@@ -152,8 +165,18 @@ const Navbar = ({ currentPage = 'other' }: NavbarProps) => {
               ) : (
                 <>
                   <Link to="/dashboard" onClick={() => setIsMenuOpen(false)}>
-                    <Button variant="tide" className="w-full justify-start">
-                      Dashboard
+                    <Button className="btn-journal group relative overflow-hidden w-full justify-start">
+                      <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                      <div className="relative flex items-center space-x-2">
+                        <BarChart3 className={`w-5 h-5 group-hover:animate-pulse ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
+                        <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>Dashboard</span>
+                      </div>
+                      
+                      {/* Floating particles */}
+                      <div className="absolute inset-0 pointer-events-none">
+                        <div className="absolute top-1/4 left-1/4 w-1 h-1 bg-white/60 rounded-full animate-ping"></div>
+                        <div className="absolute bottom-1/4 right-1/4 w-1 h-1 bg-white/40 rounded-full animate-ping" style={{ animationDelay: '1s' }}></div>
+                      </div>
                     </Button>
                   </Link>
                   {isLoggedIn ? (

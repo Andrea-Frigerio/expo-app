@@ -190,23 +190,23 @@ const Dashboard = () => {
             </div>
           </div>
 
-          {/* Quick Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          {/* Quick Stats - Mobile Optimized */}
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 mb-4 sm:mb-6">
             {quickStats.map((stat, index) => (
               <Card 
                 key={index} 
                 className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_30px_rgba(139,92,246,0.75)]'} hover:scale-105 transform cursor-pointer`}
                 onClick={() => stat.title === "Mindful Minutes" ? setIsMindfulMinutesOpen(true) : null}
               >
-                <CardContent className="p-4">
+                <CardContent className="p-2 sm:p-4">
                   <div className="flex items-center justify-between">
-                    <div>
-                      <p className={`text-sm ${theme === 'dark' ? 'text-black font-bold' : 'text-white font-bold'} mb-1`}>{stat.title}</p>
-                      <p className={`text-xl font-bold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>{stat.value}</p>
-                      <p className={`text-xs ${theme === 'dark' ? 'text-black font-bold' : 'text-white font-bold'}`}>{stat.change} from last week</p>
+                    <div className="flex-1 min-w-0">
+                      <p className={`text-xs sm:text-sm ${theme === 'dark' ? 'text-black font-bold' : 'text-white font-bold'} mb-1 truncate`}>{stat.title}</p>
+                      <p className={`text-lg sm:text-xl font-bold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>{stat.value}</p>
+                      <p className={`text-xs ${theme === 'dark' ? 'text-black font-bold' : 'text-white font-bold'} hidden sm:block`}>{stat.change} from last week</p>
                     </div>
-                    <div className={`w-10 h-10 rounded-lg ${stat.gradient} flex items-center justify-center`}>
-                      <stat.icon className="w-5 h-5 text-white" />
+                    <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg ${stat.gradient} flex items-center justify-center flex-shrink-0`}>
+                      <stat.icon className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                     </div>
                   </div>
                 </CardContent>
@@ -216,8 +216,8 @@ const Dashboard = () => {
 
           {/* Weather, Ocean Facts, and Quick Actions - Stacked Vertically */}
           <div className="space-y-4 mb-6">
-            {/* Weather, Ocean Facts, and Mini Games - Three Columns with Perfect Mirroring */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Weather, Ocean Facts, and Mini Games - Mobile Optimized */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
               <div className="flex justify-center">
                 <div className="w-full max-w-sm h-full">
                   <OceanFactsCard />
@@ -238,12 +238,13 @@ const Dashboard = () => {
             {/* Quick Actions */}
             <Card className={`bg-white/10 backdrop-blur-sm border-white/20 hover:bg-white/15 transition-all duration-300 ${theme === 'dark' ? 'hover:animate-glow-turquoise hover:shadow-[0_0_20px_rgba(0,206,209,0.5)]' : 'hover:animate-glow-purple hover:shadow-[0_0_30px_rgba(139,92,246,0.75)]'} hover:scale-[1.02] transform p-4`}>
               <CardContent className="p-0">
-                <h2 className={`text-lg font-semibold ${theme === 'dark' ? 'text-[#9570DD]' : 'text-mindTurquoise'} mb-3`}>Quick Actions</h2>
-                <div className="flex flex-wrap gap-2">
+                <h2 className={`text-base sm:text-lg font-semibold ${theme === 'dark' ? 'text-[#9570DD]' : 'text-mindTurquoise'} mb-2 sm:mb-3`}>Quick Actions</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap gap-2">
                   <JournalButton onClick={() => setIsJournalOpen(true)} />
                   <Button
                     onClick={() => navigate('/meditation')}
                     className="btn-journal group relative overflow-hidden"
+                    size="mobile"
                   >
                     <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
                       theme === 'dark' 
@@ -264,6 +265,7 @@ const Dashboard = () => {
                   <Button
                     onClick={() => setIsMoodLoggingOpen(true)}
                     className="btn-journal group relative overflow-hidden"
+                    size="mobile"
                   >
                     <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
                       theme === 'dark' 

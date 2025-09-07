@@ -85,6 +85,27 @@ const JournalEditor: React.FC<JournalEditorProps> = ({
     };
   }, []);
 
+  // Update button states when selection changes
+  useEffect(() => {
+    const el = contentEditableRef.current;
+    if (!el) return;
+
+    const handleSelectionChange = () => {
+      updateButtonStates();
+    };
+
+    // Add event listeners for selection changes
+    document.addEventListener('selectionchange', handleSelectionChange);
+    el.addEventListener('mouseup', handleSelectionChange);
+    el.addEventListener('keyup', handleSelectionChange);
+
+    return () => {
+      document.removeEventListener('selectionchange', handleSelectionChange);
+      el.removeEventListener('mouseup', handleSelectionChange);
+      el.removeEventListener('keyup', handleSelectionChange);
+    };
+  }, []);
+
   // Handle text input and suggestions
   const handleTextChange = (e: React.FormEvent<HTMLDivElement>) => {
     const newContent = e.currentTarget.innerText;
@@ -148,6 +169,56 @@ const JournalEditor: React.FC<JournalEditorProps> = ({
     setShowSuggestions(false);
   };
 
+  // Check if current selection is bold
+  const isSelectionBold = () => {
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0) return false;
+    
+    const range = selection.getRangeAt(0);
+    
+    // Check if the selection is entirely within a STRONG element
+    const container = range.commonAncestorContainer;
+    let element = container.nodeType === Node.TEXT_NODE ? container.parentElement : container;
+    
+    // Walk up the DOM tree to find if we're inside a STRONG element
+    while (element && element !== contentEditableRef.current) {
+      if (element instanceof HTMLElement && element.tagName === 'STRONG') {
+        return true;
+      }
+      element = element.parentElement;
+    }
+    
+    return false;
+  };
+
+  // Check if current selection is italic
+  const isSelectionItalic = () => {
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0) return false;
+    
+    const range = selection.getRangeAt(0);
+    
+    // Check if the selection is entirely within an EM element
+    const container = range.commonAncestorContainer;
+    let element = container.nodeType === Node.TEXT_NODE ? container.parentElement : container;
+    
+    // Walk up the DOM tree to find if we're inside an EM element
+    while (element && element !== contentEditableRef.current) {
+      if (element instanceof HTMLElement && element.tagName === 'EM') {
+        return true;
+      }
+      element = element.parentElement;
+    }
+    
+    return false;
+  };
+
+  // Update button states based on current selection
+  const updateButtonStates = () => {
+    setIsBoldMode(isSelectionBold());
+    setIsItalicMode(isSelectionItalic());
+  };
+
   // Handle bold formatting
   const handleBold = () => {
     const contentEditable = contentEditableRef.current;
@@ -166,12 +237,35 @@ const JournalEditor: React.FC<JournalEditorProps> = ({
 
     if (selectedText) {
       // Check if text is already bold
-      const parentElement = range.commonAncestorContainer.parentElement;
-      if (parentElement && parentElement.tagName === 'STRONG') {
-        // Remove bold formatting
-        const unboldedText = document.createTextNode(selectedText);
-        range.deleteContents();
-        range.insertNode(unboldedText);
+      if (isSelectionBold()) {
+        // Remove bold formatting by unwrapping the STRONG element
+        const container = range.commonAncestorContainer;
+        let strongElement = container.nodeType === Node.TEXT_NODE ? container.parentElement : container;
+        
+        // Find the STRONG element
+        while (strongElement && strongElement !== contentEditableRef.current) {
+          if (strongElement instanceof HTMLElement && strongElement.tagName === 'STRONG') {
+            break;
+          }
+          strongElement = strongElement.parentElement;
+        }
+        
+        if (strongElement && strongElement instanceof HTMLElement && strongElement.tagName === 'STRONG') {
+          // Unwrap the STRONG element
+          const parent = strongElement.parentNode;
+          while (strongElement.firstChild) {
+            parent.insertBefore(strongElement.firstChild, strongElement);
+          }
+          parent.removeChild(strongElement);
+          
+          // Restore selection
+          const newRange = document.createRange();
+          newRange.setStart(parent, 0);
+          newRange.setEnd(parent, parent.childNodes.length);
+          selection.removeAllRanges();
+          selection.addRange(newRange);
+        }
+        
         setIsBoldMode(false);
       } else {
         // Apply bold formatting
@@ -179,6 +273,13 @@ const JournalEditor: React.FC<JournalEditorProps> = ({
         boldElement.textContent = selectedText;
         range.deleteContents();
         range.insertNode(boldElement);
+        
+        // Restore selection to the bolded text
+        const newRange = document.createRange();
+        newRange.selectNodeContents(boldElement);
+        selection.removeAllRanges();
+        selection.addRange(newRange);
+        
         setIsBoldMode(true);
       }
       
@@ -209,19 +310,49 @@ const JournalEditor: React.FC<JournalEditorProps> = ({
 
     if (selectedText) {
       // Check if text is already italic
-      const parentElement = range.commonAncestorContainer.parentElement;
-      if (parentElement && parentElement.tagName === 'EM') {
-        // Remove italic formatting
-        const unitalicizedText = document.createTextNode(selectedText);
-        range.deleteContents();
-        range.insertNode(unitalicizedText);
+      if (isSelectionItalic()) {
+        // Remove italic formatting by unwrapping the EM element
+        const container = range.commonAncestorContainer;
+        let emElement = container.nodeType === Node.TEXT_NODE ? container.parentElement : container;
+        
+        // Find the EM element
+        while (emElement && emElement !== contentEditableRef.current) {
+          if (emElement instanceof HTMLElement && emElement.tagName === 'EM') {
+            break;
+          }
+          emElement = emElement.parentElement;
+        }
+        
+        if (emElement && emElement instanceof HTMLElement && emElement.tagName === 'EM') {
+          // Unwrap the EM element
+          const parent = emElement.parentNode;
+          while (emElement.firstChild) {
+            parent.insertBefore(emElement.firstChild, emElement);
+          }
+          parent.removeChild(emElement);
+          
+          // Restore selection
+          const newRange = document.createRange();
+          newRange.setStart(parent, 0);
+          newRange.setEnd(parent, parent.childNodes.length);
+          selection.removeAllRanges();
+          selection.addRange(newRange);
+        }
+        
         setIsItalicMode(false);
       } else {
         // Apply italic formatting
-        const boldElement = document.createElement('em');
-        boldElement.textContent = selectedText;
+        const italicElement = document.createElement('em');
+        italicElement.textContent = selectedText;
         range.deleteContents();
-        range.insertNode(boldElement);
+        range.insertNode(italicElement);
+        
+        // Restore selection to the italicized text
+        const newRange = document.createRange();
+        newRange.selectNodeContents(italicElement);
+        selection.removeAllRanges();
+        selection.addRange(newRange);
+        
         setIsItalicMode(true);
       }
       
@@ -302,31 +433,6 @@ const JournalEditor: React.FC<JournalEditorProps> = ({
 
 
 
-  // Update button states based on current selection
-  const updateButtonStates = () => {
-    const selection = window.getSelection();
-    if (!selection || selection.rangeCount === 0) {
-      setIsBoldMode(false);
-      setIsItalicMode(false);
-      return;
-    }
-
-    const range = selection.getRangeAt(0);
-    const selectedText = range.toString();
-    
-    if (selectedText) {
-      // Check if selected text is bold
-      const isBold = range.commonAncestorContainer.parentElement?.tagName === 'STRONG';
-      setIsBoldMode(isBold);
-      
-      // Check if selected text is italic
-      const isItalic = range.commonAncestorContainer.parentElement?.tagName === 'EM';
-      setIsItalicMode(isItalic);
-    } else {
-      setIsBoldMode(false);
-      setIsItalicMode(false);
-    }
-  };
 
   // Handle keyboard shortcuts
   const handleKeyDown = (e: React.KeyboardEvent) => {

@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { ChevronDown, Compass, BookOpen, Gamepad2, Quote, Palette, Sparkles, BarChart3 } from 'lucide-react';
+import { ChevronDown, Compass, BookOpen, Gamepad2, Quote, Palette, Sparkles, BarChart3, Menu, X } from 'lucide-react';
 import MindTideLogo from '@/components/MindTideLogo';
 import ThemeToggle from '@/components/ThemeToggle';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -15,6 +15,7 @@ const Index = () => {
   const { theme } = useTheme();
   const { isLoggedIn, logout } = useAuth();
   const { toast } = useToast();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
   const scrollToFeatures = () => {
     document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
@@ -31,12 +32,12 @@ const Index = () => {
   return (
     <div className="min-h-screen relative">
       {/* Navigation Bar */}
-      <nav className="sticky top-0 z-50 bg-black/10 backdrop-blur-sm border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <nav className="sticky top-0 z-50 bg-black/10 backdrop-blur-sm border-b border-white/10 navbar">
+        <div className="max-w-7xl mx-auto px-1 sm:px-4 md:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-2">
               {/* Custom Wave Pattern matching the logo */}
-              <div className="h-8 w-8 flex items-center justify-center">
+              <div className="h-6 w-6 sm:h-8 sm:w-8 flex items-center justify-center">
                 <svg 
                   viewBox="0 0 32 32" 
                   className="h-full w-full text-cyan-300"
@@ -60,15 +61,17 @@ const Index = () => {
                         strokeLinecap="round"/>
                 </svg>
               </div>
-              <span className="text-xl font-bold text-white">
+              <span className="text-lg sm:text-xl font-bold text-white">
                 <span className="text-cyan-400">Mind</span>
                 <span className="text-purple-400">Tide</span>
               </span>
             </div>
-            <div className="flex items-center space-x-6">
+            {/* Desktop Navigation */}
+            <div className="hidden md:flex items-center space-x-4 lg:space-x-6">
               <Button
                 onClick={() => window.location.href = '/dashboard'}
                 className="btn-journal group relative overflow-hidden"
+                size="mobile"
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 <div className="relative flex items-center space-x-2">
@@ -108,6 +111,7 @@ const Index = () => {
               <Button
                 onClick={isLoggedIn ? handleLogout : () => window.location.href = '/auth'}
                 className="btn-journal group relative overflow-hidden"
+                size="mobile"
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 <div className="relative z-10">
@@ -125,24 +129,68 @@ const Index = () => {
               
               <ThemeToggle size="sm" />
             </div>
+
+            {/* Mobile Menu Button */}
+            <div className="md:hidden flex items-center">
+              <button
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                className="p-2 rounded-md text-white hover:bg-white/10 transition"
+              >
+                {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+              </button>
+            </div>
           </div>
         </div>
       </nav>
 
+      {/* Mobile Menu Dropdown */}
+      {isMobileMenuOpen && (
+        <div className="md:hidden bg-black/20 backdrop-blur-sm border-b border-white/10 px-4 pt-2 pb-4 space-y-3 shadow-lg">
+          <Button
+            onClick={() => window.location.href = '/dashboard'}
+            className="w-full btn-journal group relative overflow-hidden"
+            size="mobile"
+          >
+            <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+            <div className="relative flex items-center justify-center space-x-2">
+              <BarChart3 className={`w-4 h-4 group-hover:animate-pulse ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
+              <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>Dashboard</span>
+            </div>
+          </Button>
+          
+          <Button
+            onClick={isLoggedIn ? handleLogout : () => window.location.href = '/auth'}
+            className="w-full btn-journal group relative overflow-hidden"
+            size="mobile"
+          >
+            <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+            <div className="relative z-10">
+              <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>
+                {isLoggedIn ? 'Logout' : 'Login'}
+              </span>
+            </div>
+          </Button>
+          
+          <div className="flex justify-center">
+            <ThemeToggle size="sm" />
+          </div>
+        </div>
+      )}
+
             {/* Hero Section */}
-      <section className="relative min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col items-center justify-center text-center max-w-4xl mx-auto">
+      <section className="relative min-h-screen flex items-start sm:items-center justify-center px-4 sm:px-6 lg:px-8 hero-section">
+        <div className="flex flex-col items-center justify-center text-center max-w-4xl mx-auto hero-content pt-20 sm:pt-0">
           {/* Title Section */}
-          <h1 className="text-5xl md:text-7xl font-bold text-white tracking-tight mb-6 animate-wave">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-bold text-white tracking-tight mb-1 sm:mb-3 md:mb-6 animate-wave">
             <span className="text-cyan-400 font-bold drop-shadow-lg">Mind</span>
             <span className="text-purple-400 font-bold drop-shadow-lg">Tide</span>
           </h1>
-          <p className="text-xl md:text-2xl text-white/90 leading-relaxed mb-8 animate-wave-delayed">
+          <p className="text-sm sm:text-lg md:text-xl lg:text-2xl text-white/90 leading-relaxed mb-4 sm:mb-6 md:mb-8 animate-wave-delayed px-4">
             Ride the waves of your mind. Find your calm.
           </p>
-          {/* MindTide Logo - Perfectly centered underneath title */}
-          <div className="flex items-center justify-center mb-12 animate-wave">
-            <div className="w-48 h-48 md:w-60 md:h-60 relative animate-float">
+          {/* MindTide Logo - Centered with hero text */}
+          <div className="flex items-center justify-center mb-8 sm:mb-8 md:mb-12 animate-wave">
+            <div className="w-24 h-24 sm:w-32 sm:h-32 md:w-48 md:h-48 lg:w-60 lg:h-60 relative animate-float hero-logo">
               <MindTideLogo
                 width={240}
                 height={240}
@@ -151,14 +199,14 @@ const Index = () => {
             </div>
           </div>
           {/* Get Started Button - Centered below logo */}
-          <div className="flex items-center justify-center animate-wave-delayed">
+          <div className="flex items-center justify-center animate-wave-delayed mt-1 sm:mt-6">
             <Button
               onClick={scrollToFeatures}
-              size="lg"
-              className="bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white px-8 py-3 text-lg animate-glow-purple"
+              size="mobile"
+              className="bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white px-4 sm:px-6 md:px-8 py-2 sm:py-3 text-sm sm:text-base md:text-lg animate-glow-purple"
             >
               Get Started
-              <ChevronDown className="ml-2 h-5 w-5" />
+              <ChevronDown className="ml-1 sm:ml-2 h-4 w-4 sm:h-5 sm:w-5" />
             </Button>
           </div>
         </div>

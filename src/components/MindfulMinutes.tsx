@@ -241,12 +241,22 @@ const MindfulMinutes: React.FC<MindfulMinutesProps> = ({ isOpen, onClose, active
   };
 
   const getRarityColor = (rarity: string) => {
-    switch (rarity) {
-      case 'common': return 'bg-gray-500/20 text-gray-200 border-gray-500/30';
-      case 'rare': return 'bg-blue-500/20 text-blue-200 border-blue-500/30';
-      case 'epic': return 'bg-purple-500/20 text-purple-200 border-purple-500/30';
-      case 'legendary': return 'bg-yellow-500/20 text-yellow-200 border-yellow-500/30';
-      default: return 'bg-gray-500/20 text-gray-200 border-gray-500/30';
+    if (theme === 'dark') {
+      switch (rarity) {
+        case 'common': return 'bg-gray-500/30 text-gray-100 border-gray-400/50';
+        case 'rare': return 'bg-blue-500/30 text-blue-100 border-blue-400/50';
+        case 'epic': return 'bg-purple-500/30 text-purple-100 border-purple-400/50';
+        case 'legendary': return 'bg-yellow-500/30 text-yellow-100 border-yellow-400/50';
+        default: return 'bg-gray-500/30 text-gray-100 border-gray-400/50';
+      }
+    } else {
+      switch (rarity) {
+        case 'common': return 'bg-gray-500/30 text-gray-900 border-gray-600/50';
+        case 'rare': return 'bg-blue-500/30 text-blue-900 border-blue-600/50';
+        case 'epic': return 'bg-purple-500/30 text-purple-900 border-purple-600/50';
+        case 'legendary': return 'bg-yellow-500/30 text-yellow-900 border-yellow-600/50';
+        default: return 'bg-gray-500/30 text-gray-900 border-gray-600/50';
+      }
     }
   };
 
@@ -828,10 +838,14 @@ const MindfulMinutes: React.FC<MindfulMinutesProps> = ({ isOpen, onClose, active
                        className="btn-journal group relative overflow-hidden"
                        size="lg"
                 >
-                  <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-cyan-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                  <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
+                    theme === 'dark' 
+                      ? 'bg-gradient-to-r from-blue-600 to-cyan-600' 
+                      : 'bg-gradient-to-r from-[#8A2BE2] to-[#FF00FF]'
+                  }`}></div>
                   <div className="relative flex items-center space-x-2">
-                         <Play className="w-5 h-5 text-white" />
-                         <span className="font-semibold text-white">Start Now</span>
+                         <Play className={`w-5 h-5 ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
+                         <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>Start Now</span>
                        </div>
                      </Button>
                    </div>
@@ -863,8 +877,15 @@ const MindfulMinutes: React.FC<MindfulMinutesProps> = ({ isOpen, onClose, active
                         onClick={action.action}
                   className="w-full btn-journal group relative overflow-hidden"
                 >
-                        <action.icon className="w-4 h-4 mr-2" />
-                        {action.title}
+                  <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
+                    theme === 'dark' 
+                      ? 'bg-gradient-to-r from-blue-600 to-cyan-600' 
+                      : 'bg-gradient-to-r from-[#8A2BE2] to-[#FF00FF]'
+                  }`}></div>
+                  <div className="relative flex items-center space-x-2 z-10">
+                        <action.icon className={`w-4 h-4 mr-2 ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
+                        <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>{action.title}</span>
+                  </div>
                 </Button>
                     </CardContent>
                   </Card>

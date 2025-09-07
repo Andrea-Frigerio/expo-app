@@ -75,9 +75,10 @@ const Navbar = ({ currentPage = 'other' }: NavbarProps) => {
                   </Button>
                 </Link>
                 {isLoggedIn ? (
-                  <Button 
+                  <Button
                     onClick={handleLogout}
                     className="btn-journal group relative overflow-hidden"
+                    size="mobile"
                   >
                     <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                     <div className="relative z-10">
@@ -92,7 +93,7 @@ const Navbar = ({ currentPage = 'other' }: NavbarProps) => {
                   </Button>
                 ) : (
                   <Link to="/auth">
-                    <Button className="btn-journal group relative overflow-hidden">
+                    <Button className="btn-journal group relative overflow-hidden" size="mobile">
                       <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                       <div className="relative z-10">
                         <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>Login</span>

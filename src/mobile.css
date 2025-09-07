@@ -1,0 +1,162 @@
+/* Mobile-specific optimizations for MindTide */
+
+/* Mobile navigation optimizations */
+
+/* Touch-friendly interactions */
+@media (max-width: 768px) {
+  /* Hero section mobile optimizations */
+  .hero-section {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+  }
+  
+  /* Prevent overlapping in hero section */
+  .hero-content > * + * {
+    margin-top: 0.75rem;
+  }
+  
+  /* Mobile hero text spacing - only for mobile */
+  .hero-content h1 {
+    margin-bottom: 0.5rem !important;
+  }
+  
+  .hero-content p {
+    margin-bottom: 1rem !important;
+  }
+  
+  .hero-content .hero-logo {
+    margin-bottom: 2rem !important;
+  }
+  
+  /* Get Started button spacing below logo on mobile */
+  .hero-content .animate-wave-delayed {
+    margin-top: 1rem !important;
+  }
+  
+  /* Mobile logo sizing */
+  .hero-logo {
+    max-width: 6rem;
+    max-height: 6rem;
+  }
+  
+  /* Mobile navigation optimizations */
+  .navbar {
+    overflow-x: hidden;
+  }
+  
+  /* Mobile navigation button optimizations */
+  .navbar button {
+    white-space: nowrap;
+    flex-shrink: 0;
+    min-width: fit-content;
+  }
+  
+  
+  /* Mobile theme toggle optimization */
+  .navbar .theme-toggle {
+    min-width: 20px;
+    min-height: 20px;
+    flex-shrink: 0;
+  }
+  /* Ensure buttons are touch-friendly */
+  button, .btn, [role="button"] {
+    min-height: 44px;
+    min-width: 44px;
+    touch-action: manipulation;
+  }
+  
+  /* Improve text readability on mobile */
+  body {
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+  }
+  
+  /* Optimize card layouts for mobile */
+  .card {
+    margin-bottom: 0.75rem;
+  }
+  
+  /* Better spacing for mobile grids */
+  .grid {
+    gap: 0.75rem;
+  }
+  
+  /* Mobile-optimized modal sizes */
+  .modal, .dialog {
+    margin: 1rem;
+    max-height: calc(100vh - 2rem);
+  }
+  
+  /* Improve mobile navigation */
+  .navbar {
+    padding: 0.5rem 1rem;
+  }
+  
+  /* Mobile-friendly form inputs */
+  input, textarea, select {
+    font-size: 16px; /* Prevents zoom on iOS */
+    min-height: 44px;
+  }
+  
+  /* Better mobile scrolling */
+  .scrollable {
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  /* Optimize mobile animations */
+  * {
+    transition-duration: 0.2s;
+  }
+  
+  /* Mobile-specific button hover states */
+  button:hover, .btn:hover {
+    transform: none; /* Disable hover transforms on mobile */
+  }
+  
+  /* Better mobile spacing */
+  .space-y-4 > * + * {
+    margin-top: 0.75rem;
+  }
+  
+  .space-y-6 > * + * {
+    margin-top: 1rem;
+  }
+}
+
+/* Very small screens (phones in portrait) */
+@media (max-width: 480px) {
+  /* Even more compact layouts */
+  .container {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+  
+  /* Smaller text on very small screens */
+  .text-lg {
+    font-size: 1rem;
+  }
+  
+  .text-xl {
+    font-size: 1.125rem;
+  }
+  
+  /* Compact button sizes */
+  .btn-sm {
+    height: 36px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+  }
+}
+
+/* Landscape mobile optimization */
+@media (max-width: 768px) and (orientation: landscape) {
+  /* Optimize for landscape mobile */
+  .navbar {
+    padding: 0.25rem 1rem;
+  }
+  
+  /* Reduce vertical spacing in landscape */
+  .space-y-4 > * + * {
+    margin-top: 0.5rem;
+  }
+}

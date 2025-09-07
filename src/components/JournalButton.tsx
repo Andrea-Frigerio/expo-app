@@ -14,6 +14,7 @@ const JournalButton: React.FC<JournalButtonProps> = ({ onClick }) => {
     <Button
       onClick={onClick}
       className="btn-journal group relative overflow-hidden"
+      size="mobile"
     >
                           <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
                       theme === 'dark' 

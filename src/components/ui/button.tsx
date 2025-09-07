@@ -21,10 +21,12 @@ const buttonVariants = cva(
         glass: "glass-card text-foreground hover:bg-card/70 hover:scale-105 hover:shadow-purple-glow",
       },
       size: {
-        default: "h-12 px-6 py-3",
-        sm: "h-9 rounded-xl px-4",
-        lg: "h-14 rounded-2xl px-8 text-base",
-        icon: "h-12 w-12",
+        default: "h-12 px-6 py-3 sm:h-10 sm:px-4 sm:py-2",
+        sm: "h-9 rounded-xl px-4 sm:h-8 sm:px-3",
+        lg: "h-14 rounded-2xl px-8 text-base sm:h-12 sm:px-6 sm:text-sm",
+        icon: "h-12 w-12 sm:h-10 sm:w-10",
+        mobile: "h-10 px-4 py-2 text-sm",
+        mobileLg: "h-12 px-6 py-3 text-base",
       },
     },
     defaultVariants: {

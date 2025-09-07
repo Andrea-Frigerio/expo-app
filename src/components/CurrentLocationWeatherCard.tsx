@@ -17,21 +17,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from '../contexts/ThemeContext';
-import { weatherService } from '../services/weatherService';
-
-interface WeatherData {
-  current: {
-    temp: number;
-    description: string;
-    humidity: number;
-    wind_speed: number;
-    icon: string;
-  };
-  location: {
-    name: string;
-    country: string;
-  };
-}
+import { weatherService, WeatherData } from '../services/weatherService';
 
 interface CurrentLocationWeatherCardProps {
   className?: string;
@@ -48,72 +34,20 @@ export const CurrentLocationWeatherCard: React.FC<CurrentLocationWeatherCardProp
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [coordinates, setCoordinates] = useState<{ lat: number; lon: number } | null>(null);
 
-  // Helper function to check geolocation permission state
-  const checkGeolocationPermission = useCallback(async (): Promise<string> => {
-    if (!('permissions' in navigator)) {
-      console.log('Permissions API not available, proceeding with geolocation request');
-      return 'unknown';
-    }
-
-    try {
-      const permission = await navigator.permissions.query({ name: 'geolocation' });
-      console.log('Current geolocation permission state:', permission.state);
-      return permission.state;
-    } catch (error) {
-      console.warn('Could not query geolocation permission:', error);
-      return 'unknown';
-    }
-  }, []);
-
-  // Get current location with fresh GPS (maximumAge: 0)
+  // Get current location with simplified error handling
   const getCurrentLocation = useCallback((): Promise<{ lat: number; lon: number }> => {
-    return new Promise(async (resolve, reject) => {
+    return new Promise((resolve, reject) => {
       if (!navigator.geolocation) {
         reject(new Error('Geolocation is not supported by this browser'));
         return;
       }
 
-      // Check permission state first
-      const permissionState = await checkGeolocationPermission();
-      console.log('Geolocation permission state before request:', permissionState);
+      console.log('Requesting geolocation permission...');
       
-      // Wait for permission to be granted
-      if (permissionState === 'denied') {
-        reject(new Error('Geolocation permission denied'));
-        return;
-      }
-      
-      // If permission is still pending, wait for it to resolve
-      if (permissionState === 'prompt') {
-        console.log('Waiting for geolocation permission to resolve...');
-        // Wait a bit for the permission dialog to resolve
-        await new Promise(resolve => setTimeout(resolve, 1500));
-        
-        // Check permission state again after waiting
-        const newPermissionState = await checkGeolocationPermission();
-        console.log('Geolocation permission state after waiting:', newPermissionState);
-        
-        if (newPermissionState === 'denied') {
-          reject(new Error('Geolocation permission denied'));
-          return;
-        }
-        
-        // If still in prompt state, wait a bit more for first-time users
-        if (newPermissionState === 'prompt') {
-          console.log('Permission still pending, waiting additional time for first-time users...');
-          await new Promise(resolve => setTimeout(resolve, 2000));
-        }
-      }
-
       const timeoutId = setTimeout(() => {
         reject(new Error('Geolocation request timed out'));
-      }, 10000);
+      }, 15000); // Increased timeout to 15 seconds
 
-      console.log('Attempting to get current position...');
-      
-      // Add a small delay to ensure permission state is fully processed
-      await new Promise(resolve => setTimeout(resolve, 500));
-      
       navigator.geolocation.getCurrentPosition(
         (position) => {
           clearTimeout(timeoutId);
@@ -131,41 +65,32 @@ export const CurrentLocationWeatherCard: React.FC<CurrentLocationWeatherCardProp
             TIMEOUT: error.code === 3
           });
           
-          // If this is a permission denied error and we're on first load, 
-          // try waiting a bit more and retry once
-          if (error.code === 1 && permissionState !== 'denied') {
-            console.log('Permission denied error on first load, waiting and retrying...');
-            setTimeout(() => {
-              navigator.geolocation.getCurrentPosition(
-                (retryPosition) => {
-                  const { latitude, longitude } = retryPosition.coords;
-                  console.log('Geolocation retry successful:', { lat: latitude, lon: longitude });
-                  resolve({ lat: latitude, lon: longitude });
-                },
-                (retryError) => {
-                  console.error('Geolocation retry also failed:', retryError);
-                  reject(new Error(`Geolocation error: ${retryError.message}`));
-                },
-                {
-                  enableHighAccuracy: true,
-                  timeout: 10000,
-                  maximumAge: 0
-                }
-              );
-            }, 1000);
-            return;
+          // Provide more specific error messages
+          let errorMessage = 'Geolocation error: ';
+          switch (error.code) {
+            case 1:
+              errorMessage += 'Permission denied. Please allow location access in your browser settings.';
+              break;
+            case 2:
+              errorMessage += 'Location unavailable. Please check your device location settings.';
+              break;
+            case 3:
+              errorMessage += 'Location request timed out. Please try again.';
+              break;
+            default:
+              errorMessage += error.message;
           }
           
-          reject(new Error(`Geolocation error: ${error.message}`));
+          reject(new Error(errorMessage));
         },
         {
           enableHighAccuracy: true,
-          timeout: 10000,
+          timeout: 15000, // Increased timeout
           maximumAge: 0 // Always get fresh location
         }
       );
     });
-  }, [checkGeolocationPermission]);
+  }, []);
 
   // Reverse geocoding using OpenStreetMap Nominatim
   const getCityName = useCallback(async (lat: number, lon: number): Promise<{ name: string; country: string }> => {
@@ -191,96 +116,19 @@ export const CurrentLocationWeatherCard: React.FC<CurrentLocationWeatherCardProp
     }
   }, []);
 
-  // Fetch weather from MET-NO API
+  // Fetch weather using the weather service
   const fetchWeather = useCallback(async (lat: number, lon: number): Promise<WeatherData> => {
     try {
-      const response = await fetch(
-        `https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat}&lon=${lon}`
-      );
-      
-      if (!response.ok) {
-        throw new Error('Failed to fetch weather data');
-      }
-
-      const data = await response.json();
-      
-      // Extract current weather from the first timeseries entry
-      const current = data.properties.timeseries[0];
-      const details = current.data.instant.details;
-      
-      // Get city name from reverse geocoding
-      const location = await getCityName(lat, lon);
-      
-      // Map MET-NO weather codes to descriptions and icons
-      const weatherCode = current.data.next_1_hours?.summary?.symbol_code || 'cloudy';
-      const weatherDescription = getWeatherDescription(weatherCode);
-      const weatherIcon = getWeatherIcon(weatherCode);
-      
-      return {
-        current: {
-          temp: Math.round(details.air_temperature),
-          description: weatherDescription,
-          humidity: Math.round(details.relative_humidity),
-          wind_speed: Math.round(details.wind_speed * 3.6), // Convert m/s to km/h
-          icon: weatherIcon
-        },
-        location
-      };
+      console.log('Fetching weather data using weather service...');
+      const weatherData = await weatherService.getCurrentWeatherWithFallback(lat, lon);
+      console.log('Weather data received:', weatherData);
+      return weatherData;
     } catch (error) {
       console.error('Weather fetch failed:', error);
-      throw new Error('Failed to fetch weather data');
+      throw error;
     }
-  }, [getCityName]);
+  }, []);
 
-  // Get weather description from MET-NO code
-  const getWeatherDescription = (code: string): string => {
-    const descriptions: { [key: string]: string } = {
-      'clearsky_day': 'Clear sky',
-      'clearsky_night': 'Clear sky',
-      'clearsky_polartwilight': 'Clear sky',
-      'fair_day': 'Fair',
-      'fair_night': 'Fair',
-      'fair_polartwilight': 'Fair',
-      'partlycloudy_day': 'Partly cloudy',
-      'partlycloudy_night': 'Partly cloudy',
-      'partlycloudy_polartwilight': 'Partly cloudy',
-      'cloudy': 'Cloudy',
-      'rain': 'Rain',
-      'heavyrain': 'Heavy rain',
-      'snow': 'Snow',
-      'heavysnow': 'Heavy snow',
-      'sleet': 'Sleet',
-      'fog': 'Fog',
-      'thunder': 'Thunder'
-    };
-    
-    return descriptions[code] || 'Unknown';
-  };
-
-  // Get weather icon from MET-NO code
-  const getWeatherIcon = (code: string): string => {
-    const icons: { [key: string]: string } = {
-      'clearsky_day': '☀️',
-      'clearsky_night': '🌙',
-      'clearsky_polartwilight': '☀️',
-      'fair_day': '🌤️',
-      'fair_night': '🌤️',
-      'fair_polartwilight': '🌤️',
-      'partlycloudy_day': '⛅',
-      'partlycloudy_night': '⛅',
-      'partlycloudy_polartwilight': '⛅',
-      'cloudy': '☁️',
-      'rain': '🌧️',
-      'heavyrain': '🌧️',
-      'snow': '❄️',
-      'heavysnow': '❄️',
-      'sleet': '🌨️',
-      'fog': '🌫️',
-      'thunder': '⛈️'
-    };
-    
-    return icons[code] || '🌤️';
-  };
 
   // Main weather fetch function
   const fetchWeatherData = useCallback(async () => {
@@ -511,7 +359,17 @@ export const CurrentLocationWeatherCard: React.FC<CurrentLocationWeatherCardProp
           <div className="space-y-3 flex-1 flex flex-col">
             {/* Current Weather */}
             <div className="flex items-center gap-2">
-              <div className="text-6xl">{weather.current.icon}</div>
+              <div className="text-6xl">
+                {weather.current.icon.startsWith('http') ? (
+                  <img src={weather.current.icon} alt="Weather" className="w-16 h-16" />
+                ) : (
+                  // Convert OpenWeatherMap icon codes to emojis
+                  { '01d': '☀️', '01n': '🌙', '02d': '⛅', '02n': '⛅', '03d': '☁️', '03n': '☁️', 
+                    '04d': '☁️', '04n': '☁️', '09d': '🌧️', '09n': '🌧️', '10d': '🌦️', '10n': '🌦️',
+                    '11d': '⛈️', '11n': '⛈️', '13d': '❄️', '13n': '❄️', '50d': '🌫️', '50n': '🌫️'
+                  }[weather.current.icon] || '🌤️'
+                )}
+              </div>
               <div className="flex-1">
                 <p className={`text-2xl font-bold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>
                   {weather.current.temp}°C

@@ -66,24 +66,25 @@ const Auth = () => {
   return (
     <div className="min-h-screen flex items-center justify-center p-4 relative">
       <div className="parallax-content">
-      {/* Back to Home Button */}
-      <Link 
-        to="/" 
-        className="absolute -top-2 -left-40 bg-purple-600/20 backdrop-blur-sm border border-purple-500/30 p-3 rounded-xl hover:scale-105 transition-smooth group hover:bg-purple-600/30"
-      >
-        <ArrowLeft className="w-5 h-5 text-cyan-400 group-hover:text-cyan-300" />
-      </Link>
 
       <div className="w-full max-w-md">
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-white mb-2">
-            Welcome to{" "}
-            <span className="text-3xl font-bold">
-              <span className="text-cyan-400">Mind</span>
-              <span className="text-purple-400">Tide</span>
-            </span>
-          </h1>
+          <div className="flex items-center justify-center gap-4 mb-2">
+            <Link 
+              to="/" 
+              className="bg-purple-600/20 backdrop-blur-sm border border-purple-500/30 p-2 rounded-xl hover:scale-105 transition-smooth group hover:bg-purple-600/30"
+            >
+              <ArrowLeft className="w-4 h-4 text-cyan-400 group-hover:text-cyan-300" />
+            </Link>
+            <h1 className="text-3xl font-bold text-white">
+              Welcome to{" "}
+              <span className="text-3xl font-bold">
+                <span className="text-cyan-400">Mind</span>
+                <span className="text-purple-400">Tide</span>
+              </span>
+            </h1>
+          </div>
           <p className="text-white">
             Your journey to digital wellness begins here
           </p>

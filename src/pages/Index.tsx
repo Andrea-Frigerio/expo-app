@@ -21,35 +21,38 @@ const Index = () => {
       <Navbar currentPage="home" />
 
             {/* Hero Section */}
-      <section className="relative min-h-screen flex items-start sm:items-center justify-center px-4 sm:px-6 lg:px-8 hero-section">
-        <div className="flex flex-col items-center justify-center text-center max-w-4xl mx-auto hero-content pt-20 sm:pt-0">
+      <section className="relative min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8 hero-section">
+        <div className="flex flex-col items-center justify-center text-center max-w-4xl mx-auto hero-content">
           {/* Title Section */}
-          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-bold text-white tracking-tight mb-1 sm:mb-3 md:mb-6 animate-wave">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white tracking-tight mb-4 sm:mb-6 md:mb-8 animate-wave">
             <span className="text-cyan-400 font-bold drop-shadow-lg">Mind</span>
             <span className="text-purple-400 font-bold drop-shadow-lg">Tide</span>
           </h1>
-          <p className="text-sm sm:text-lg md:text-xl lg:text-2xl text-white/90 leading-relaxed mb-4 sm:mb-6 md:mb-8 animate-wave-delayed px-4">
-            Ride the waves of your mind. Find your calm.
-          </p>
+          
           {/* MindTide Logo - Centered with hero text */}
-          <div className="flex items-center justify-center mb-8 sm:mb-8 md:mb-12 animate-wave">
-            <div className="w-24 h-24 sm:w-32 sm:h-32 md:w-48 md:h-48 lg:w-60 lg:h-60 relative animate-float hero-logo">
+          <div className="flex items-center justify-center mb-6 sm:mb-8 md:mb-10 animate-wave">
+            <div className="w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 lg:w-56 lg:h-56 relative animate-float hero-logo">
               <MindTideLogo
-                width={240}
-                height={240}
+                width={224}
+                height={224}
                 className="w-full h-full object-contain drop-shadow-2xl"
               />
             </div>
           </div>
+          
+          <p className="text-lg sm:text-xl md:text-2xl lg:text-3xl text-white/90 leading-relaxed mb-6 sm:mb-8 md:mb-10 animate-wave-delayed px-4">
+            Ride the waves of your mind. Find your calm.
+          </p>
+          
           {/* Get Started Button - Centered below logo */}
-          <div className="flex items-center justify-center animate-wave-delayed mt-1 sm:mt-6">
+          <div className="flex items-center justify-center animate-wave-delayed">
             <Button
               onClick={scrollToFeatures}
-              size="mobile"
-              className="bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white px-4 sm:px-6 md:px-8 py-2 sm:py-3 text-sm sm:text-base md:text-lg animate-glow-purple"
+              size="lg"
+              className="bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white px-6 sm:px-8 md:px-10 py-3 sm:py-4 text-base sm:text-lg md:text-xl animate-glow-purple shadow-lg hover:shadow-xl transition-all duration-300"
             >
               Get Started
-              <ChevronDown className="ml-1 sm:ml-2 h-4 w-4 sm:h-5 sm:w-5" />
+              <ChevronDown className="ml-2 h-5 w-5 sm:h-6 sm:w-6" />
             </Button>
           </div>
         </div>

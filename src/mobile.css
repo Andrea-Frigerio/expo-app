@@ -7,37 +7,27 @@
 @media (max-width: 768px) {
   /* Hero section mobile optimizations */
   .hero-section {
-    padding-top: 2rem;
-    padding-bottom: 2rem;
-  }
-  
-  /* Prevent overlapping in hero section */
-  .hero-content > * + * {
-    margin-top: 0.75rem;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
   }
   
   /* Mobile hero text spacing - only for mobile */
   .hero-content h1 {
-    margin-bottom: 0.5rem !important;
-  }
-  
-  .hero-content p {
     margin-bottom: 1rem !important;
   }
   
-  .hero-content .hero-logo {
-    margin-bottom: 2rem !important;
+  .hero-content p {
+    margin-bottom: 1.5rem !important;
   }
   
-  /* Get Started button spacing below logo on mobile */
-  .hero-content .animate-wave-delayed {
-    margin-top: 1rem !important;
+  .hero-content .hero-logo {
+    margin-bottom: 1.5rem !important;
   }
   
   /* Mobile logo sizing */
   .hero-logo {
-    max-width: 6rem;
-    max-height: 6rem;
+    max-width: 8rem;
+    max-height: 8rem;
   }
   
   /* Mobile navigation optimizations */

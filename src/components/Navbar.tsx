@@ -35,14 +35,14 @@ const Navbar = ({ currentPage = 'other' }: NavbarProps) => {
         <div className="flex items-center justify-between">
           {/* Logo */}
           <Link to="/" className="flex items-center space-x-3 group">
-            <div className="w-36 h-18 relative overflow-hidden rounded-xl group-hover:animate-wave">
+            <div className="w-48 h-24 relative rounded-xl group-hover:animate-wave p-2">
               <MindTideLogo 
-                width={72} 
-                height={72} 
+                width={96} 
+                height={96} 
                 className="object-contain"
               />
             </div>
-            <span className="text-xl font-bold text-white">
+            <span className="text-6xl font-bold text-white">
               <span className="text-cyan-400">Mind</span>
               <span className="text-purple-400">Tide</span>
             </span>
@@ -70,13 +70,10 @@ const Navbar = ({ currentPage = 'other' }: NavbarProps) => {
             ) : (
               <>
                 <Link to="/dashboard">
-                  <Button
-                    className="btn-journal group relative overflow-hidden"
-                    size="mobile"
-                  >
-                    <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                  <Button className="btn-journal group relative overflow-hidden">
+                    <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-gradient-to-r from-[#8A2BE2] to-[#FF00FF]"></div>
                     <div className="relative flex items-center space-x-2">
-                      <BarChart3 className={`w-5 h-5 group-hover:animate-pulse ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
+                      <BarChart3 className={`w-4 h-4 ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
                       <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>Dashboard</span>
                     </div>
                     
@@ -165,18 +162,8 @@ const Navbar = ({ currentPage = 'other' }: NavbarProps) => {
               ) : (
                 <>
                   <Link to="/dashboard" onClick={() => setIsMenuOpen(false)}>
-                    <Button className="btn-journal group relative overflow-hidden w-full justify-start">
-                      <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                      <div className="relative flex items-center space-x-2">
-                        <BarChart3 className={`w-5 h-5 group-hover:animate-pulse ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
-                        <span className={`font-semibold ${theme === 'dark' ? 'text-black' : 'text-white'}`}>Dashboard</span>
-                      </div>
-                      
-                      {/* Floating particles */}
-                      <div className="absolute inset-0 pointer-events-none">
-                        <div className="absolute top-1/4 left-1/4 w-1 h-1 bg-white/60 rounded-full animate-ping"></div>
-                        <div className="absolute bottom-1/4 right-1/4 w-1 h-1 bg-white/40 rounded-full animate-ping" style={{ animationDelay: '1s' }}></div>
-                      </div>
+                    <Button variant="tide" className="w-full justify-start">
+                      Dashboard
                     </Button>
                   </Link>
                   {isLoggedIn ? (

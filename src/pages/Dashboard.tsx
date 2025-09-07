@@ -249,7 +249,7 @@ const Dashboard = () => {
                     <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
                       theme === 'dark' 
                         ? 'bg-gradient-to-r from-blue-600 to-cyan-600' 
-                        : 'bg-gradient-to-r from-blue-600 to-purple-600'
+                        : 'bg-gradient-to-r from-[#8A2BE2] to-[#FF00FF]'
                     }`}></div>
                     <div className="relative flex items-center space-x-2">
                       <Play className={`w-4 h-4 ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
@@ -270,7 +270,7 @@ const Dashboard = () => {
                     <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
                       theme === 'dark' 
                         ? 'bg-gradient-to-r from-blue-600 to-cyan-600' 
-                        : 'bg-gradient-to-r from-blue-600 to-purple-600'
+                        : 'bg-gradient-to-r from-[#8A2BE2] to-[#FF00FF]'
                     }`}></div>
                     <div className="relative flex items-center space-x-2">
                       <Heart className={`w-4 h-4 ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
@@ -290,7 +290,7 @@ const Dashboard = () => {
                     <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
                       theme === 'dark' 
                         ? 'bg-gradient-to-r from-blue-600 to-cyan-600' 
-                        : 'bg-gradient-to-r from-blue-600 to-purple-600'
+                        : 'bg-gradient-to-r from-[#8A2BE2] to-[#FF00FF]'
                     }`}></div>
                     <div className="relative flex items-center space-x-2">
                       <Timer className={`w-4 h-4 ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
@@ -311,7 +311,7 @@ const Dashboard = () => {
                     <div className={`absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 ${
                       theme === 'dark' 
                         ? 'bg-gradient-to-r from-blue-600 to-cyan-600' 
-                        : 'bg-gradient-to-r from-blue-600 to-purple-600'
+                        : 'bg-gradient-to-r from-[#8A2BE2] to-[#FF00FF]'
                     }`}></div>
                     <div className="relative flex items-center space-x-2">
                       <Settings className={`w-4 h-4 ${theme === 'dark' ? 'text-black' : 'text-white'}`} />
